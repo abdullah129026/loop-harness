@@ -1,0 +1,72 @@
+# Loop Harness
+
+A research harness for measuring self-improving agent loops honestly. Not a
+product. Its entire value is a clean pipeline and numbers that can be compared
+across months.
+
+The question it exists to answer: does a governed self-improving loop actually
+beat an ungoverned one, measured against a benchmark the loop cannot touch?
+
+## How it works
+
+Five parts plus a test console (the console lands Day 3):
+
+1. **Actor** (`loop_harness/actor.py`) — attempts one task, gets one attempt.
+   Day 1 placeholder executes the task's declared command directly. The real
+   LLM actor lands with the memory/governor work (Days 4-5).
+2. **Evaluator** — scores an attempt against the task's own reality. Lands
+   Day 2. Day 1 uses the task's own exit-code check inline in the runner.
+3. **Memory** — append-only attempt log. Lands Day 4.
+4. **Governor** — budgets, the stop rule, promotion. Lands Day 5.
+5. **Benchmark runner** (`loop_harness/runner.py`) — runs one experiment
+   configuration across a whole frozen task set and writes a results table.
+   An experiment is pure configuration: governor on/off, memory on/off,
+   feedback on/off, model choice, budget.
+
+## Running it
+
+```sh
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m loop_harness.runner task_sets/trivial-v1.json
+```
+
+Results land in `runs/<run-id>/`: one JSONL row per task attempt
+(`results.jsonl`) plus a `summary.json` with the headline score.
+
+## Task sets
+
+A task set is a versioned JSON file: `{"version": "...", "tasks": [...]}`.
+Each task has an `id`, a `description`, a `command` (list of argv strings,
+run in a fresh temp dir), and an optional `timeout_seconds` (default 60).
+A set, once used in a published run, never changes; new tasks mean a new
+set version.
+
+`task_sets/trivial-v1.json` is the Day 1 smoke set: one passing task, one
+failing task, proving the pipeline end to end.
+
+## Experiments
+
+Day 1 records the config switches and runs the baseline shape (single
+attempt per task). The switches take effect as their parts land:
+
+- Experiment 1: single attempt, no loop (baseline).
+- Experiment 2: ungoverned loop (feedback on, memory on, governor off).
+- Experiment 3: governed loop (same as 2, governor on).
+- Experiment 4: governed loop with attempt memory off.
+
+## Rules that never bend
+
+- The loop under test can never touch the benchmark, the evaluator, or its
+  own scores.
+- Memory is append-only. Corrections are new entries, never edits.
+- Judged scores are flagged as judged in every table and export.
+- No invented numbers: an estimate says estimated and names its basis.
+- API keys only in environment variables, never in code, logs, or the repo.
+- Tests green before any push.
+
+## Build plan
+
+7 build days, one per daily run. Day 1: scaffold, task interface, runner
+skeleton, results logging, trivial task set. Day 2: evaluator. Day 3: test
+console. Day 4: memory. Day 5: governor. Day 6: PatchPilot benchmark set
+v1 wired to GitHub Actions. Day 7: experiments 1-4 on task set v1.
