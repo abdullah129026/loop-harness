@@ -1,0 +1,87 @@
+"""Results logging: every run writes its rows, then a summary.
+
+A run lives in `runs/<run-id>/`:
+- `results.jsonl`: one JSON row per task attempt, appended as it happens.
+- `summary.json`: the headline numbers for the run, written when it ends.
+
+No invented numbers: `tokens` and `cost_estimated` are null until a model
+call exists, and a cost estimate always names its basis in `cost_basis`.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+@dataclass
+class ResultRow:
+    run_id: str
+    task_set_version: str
+    config: dict
+    task_id: str
+    attempt_no: int
+    passed: bool
+    exit_code: int | None
+    wall_time_s: float
+    timed_out: bool
+    tokens: int | None = None
+    cost_estimated: float | None = None
+    cost_basis: str | None = None
+    judged: bool = False
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+def new_run_id() -> str:
+    return uuid.uuid4().hex[:12]
+
+
+def run_dir(base: str | Path, run_id: str) -> Path:
+    path = Path(base) / run_id
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def append_result(base: str | Path, run_id: str, row: ResultRow) -> Path:
+    """Append one result row. Returns the results file path."""
+    directory = run_dir(base, run_id)
+    results_file = directory / "results.jsonl"
+    with results_file.open("a") as f:
+        f.write(json.dumps(asdict(row)) + "\n")
+    return results_file
+
+
+def write_summary(base: str | Path, run_id: str, task_set_version: str, config: dict,
+                  rows: list[ResultRow]) -> Path:
+    """Write summary.json: score, attempts, tokens, time, cost. Returns its path."""
+    passed = sum(1 for r in rows if r.passed)
+    total_time = round(sum(r.wall_time_s for r in rows), 3)
+    total_tokens = sum(r.tokens for r in rows if r.tokens is not None)
+    total_cost = sum(r.cost_estimated for r in rows if r.cost_estimated is not None)
+    summary = {
+        "run_id": run_id,
+        "task_set_version": task_set_version,
+        "config": config,
+        "tasks": len(rows),
+        "passed": passed,
+        "score": f"{passed}/{len(rows)}" if rows else "0/0",
+        "total_wall_time_s": total_time,
+        "total_tokens": total_tokens if any(r.tokens is not None for r in rows) else None,
+        "total_cost_estimated": total_cost if any(r.cost_estimated is not None for r in rows) else None,
+        "cost_basis": next((r.cost_basis for r in rows if r.cost_basis), None),
+    }
+    directory = run_dir(base, run_id)
+    summary_file = directory / "summary.json"
+    summary_file.write_text(json.dumps(summary, indent=2) + "\n")
+    return summary_file
+
+
+def read_results(base: str | Path, run_id: str) -> list[dict]:
+    """Read back a run's rows (used by tests and, from Day 3, the console)."""
+    results_file = Path(base) / run_id / "results.jsonl"
+    if not results_file.exists():
+        return []
+    return [json.loads(line) for line in results_file.read_text().splitlines() if line.strip()]

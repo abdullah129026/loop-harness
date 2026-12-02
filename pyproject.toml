@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loop-harness"
+version = "0.1.0"
+description = "Research harness for measuring self-improving agent loops honestly."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["loop_harness*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,8 @@
+# Local-only build progress. Never pushed, never committed.
+.build-progress.md
+# Venv, caches, run output.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+runs/
