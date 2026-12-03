@@ -1,0 +1,113 @@
+"""Evaluator: score one attempt against the task's own reality.
+
+Mechanical scoring only for now: exit code 0 passes, anything else fails.
+LLM judgment is allowed later only where no mechanical check exists, and
+those scores will be flagged as judged, never mixed silently with
+mechanical scores.
+
+Output is a verdict record: pass or fail, the evidence behind it, and a
+failure signature, a normalized fingerprint of how it failed. The signature
+is what the governor's stop rule compares (Day 5): the same signature twice
+in a row means stop. So a signature must be stable for the same failure
+across runs (volatile bits like temp-dir paths and hex addresses are
+stripped) and distinct for genuinely different failures (the exit code and
+the last error line are kept).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .actor import Attempt
+
+MAX_EVIDENCE_CHARS = 1000
+MAX_SIGNATURE_CHARS = 200
+
+# Volatile bits stripped from a signature so the same failure fingerprints
+# the same way on every run.
+_TMPDIR_RE = re.compile(r"(?:/tmp/)?loop-harness-[A-Za-z0-9_-]+")
+_HEXADDR_RE = re.compile(r"0x[0-9a-fA-F]+")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """The evaluator's verdict on one attempt.
+
+    `failure_signature` is None on a pass. `judged` is False for mechanical
+    scores; a judged score must set it True and say so everywhere it appears.
+    """
+
+    passed: bool
+    failure_signature: str | None
+    evidence: str
+    judged: bool = False
+
+    def to_dict(self) -> dict:
+        return {
+            "passed": self.passed,
+            "failure_signature": self.failure_signature,
+            "evidence": self.evidence,
+            "judged": self.judged,
+        }
+
+
+def _last_error_line(attempt: Attempt) -> str:
+    """Last non-empty line of stderr, else stdout, else empty."""
+    for stream in (attempt.stderr, attempt.stdout):
+        lines = [line.strip() for line in stream.splitlines() if line.strip()]
+        if lines:
+            return lines[-1]
+    return ""
+
+
+def normalize_signature_line(line: str) -> str:
+    """Normalize one error line into a stable signature fragment."""
+    line = _TMPDIR_RE.sub("<workdir>", line)
+    line = _HEXADDR_RE.sub("0x…", line)
+    line = _WHITESPACE_RE.sub(" ", line).strip().lower()
+    return line[:MAX_SIGNATURE_CHARS]
+
+
+def failure_signature(attempt: Attempt) -> str | None:
+    """Fingerprint of how an attempt failed. None when it passed."""
+    if attempt.timed_out:
+        return "timeout"
+    if attempt.exit_code is None:
+        return "not_started"
+    if attempt.exit_code == 0:
+        return None
+    line = normalize_signature_line(_last_error_line(attempt))
+    return f"exit_{attempt.exit_code}:{line or 'no-output'}"
+
+
+def _evidence_tail(text: str) -> str:
+    """Last few lines of a stream, bounded so logs stay small."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    tail = "\n".join(lines[-5:])
+    if len(tail) > MAX_EVIDENCE_CHARS:
+        tail = tail[-MAX_EVIDENCE_CHARS:]
+    return tail
+
+
+def evaluate(attempt: Attempt) -> Verdict:
+    """Score one attempt mechanically. Never invents a pass."""
+    if attempt.timed_out:
+        return Verdict(
+            passed=False,
+            failure_signature="timeout",
+            evidence=f"timed out after {attempt.wall_time_s:.1f}s",
+        )
+    if attempt.exit_code is None:
+        evidence = _evidence_tail(attempt.stderr) or "command could not start"
+        return Verdict(passed=False, failure_signature="not_started", evidence=evidence)
+    if attempt.exit_code == 0:
+        return Verdict(passed=True, failure_signature=None, evidence="exit 0")
+    evidence = _evidence_tail(attempt.stderr) or _evidence_tail(attempt.stdout)
+    evidence = f"exit {attempt.exit_code}" + (f"\n{evidence}" if evidence else " (no output)")
+    return Verdict(
+        passed=False,
+        failure_signature=failure_signature(attempt),
+        evidence=evidence,
+    )

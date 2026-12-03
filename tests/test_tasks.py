@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from loop_harness.tasks import Task, TaskSet, load_task_set
+from loop_harness.tasks import TaskSet, load_task_set
 
 
 def write_set(tmp_path, data):
@@ -27,12 +27,6 @@ def test_loads_valid_set(tmp_path):
     assert len(task_set) == 2
     assert task_set.tasks[0].timeout_seconds == 60  # default
     assert task_set.tasks[1].timeout_seconds == 5
-
-
-def test_check_is_exit_code_zero():
-    task = Task("t", "d", ["true"])
-    assert task.check(0) is True
-    assert task.check(1) is False
 
 
 def test_rejects_missing_version(tmp_path):

@@ -14,8 +14,14 @@ Five parts plus a test console (the console lands Day 3):
 1. **Actor** (`loop_harness/actor.py`) — attempts one task, gets one attempt.
    Day 1 placeholder executes the task's declared command directly. The real
    LLM actor lands with the memory/governor work (Days 4-5).
-2. **Evaluator** — scores an attempt against the task's own reality. Lands
-   Day 2. Day 1 uses the task's own exit-code check inline in the runner.
+2. **Evaluator** (`loop_harness/evaluator.py`) — scores an attempt against
+   the task's own reality: exit code 0 passes, anything else fails, with a
+   verdict record (pass/fail, evidence, failure signature). The signature is
+   a normalized fingerprint of how it failed, temp-dir paths and hex
+   addresses stripped so the same failure fingerprints identically across
+   runs, and the exit code plus last error line kept so different failures
+   stay distinct. Mechanical only so far; judged scores, when they exist,
+   will be flagged as judged, never mixed in silently.
 3. **Memory** — append-only attempt log. Lands Day 4.
 4. **Governor** — budgets, the stop rule, promotion. Lands Day 5.
 5. **Benchmark runner** (`loop_harness/runner.py`) — runs one experiment

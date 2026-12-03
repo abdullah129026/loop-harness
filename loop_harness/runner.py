@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from . import actor
+from .evaluator import evaluate
 from .results import ResultRow, append_result, new_run_id, write_summary
 from .tasks import TaskSet, load_task_set
 
@@ -38,20 +39,23 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
     rows: list[ResultRow] = []
     for task in task_set.tasks:
         att = actor.attempt(task, attempt_no=1)
-        passed = False if att.timed_out else task.check(att.exit_code if att.exit_code is not None else -1)
+        verdict = evaluate(att)
         row = ResultRow(
             run_id=run_id,
             task_set_version=task_set.version,
             config=config,
             task_id=task.id,
             attempt_no=1,
-            passed=passed,
+            passed=verdict.passed,
             exit_code=att.exit_code,
             wall_time_s=round(att.wall_time_s, 3),
             timed_out=att.timed_out,
             tokens=att.tokens,
             cost_estimated=att.cost_estimated,
             cost_basis="no model calls in Day 1 scaffold" if att.cost_estimated is None else None,
+            judged=verdict.judged,
+            failure_signature=verdict.failure_signature,
+            evidence=verdict.evidence,
         )
         append_result(runs_dir, run_id, row)
         rows.append(row)

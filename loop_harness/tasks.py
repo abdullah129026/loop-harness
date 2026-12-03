@@ -22,18 +22,13 @@ class Task:
     """One measurable task.
 
     `command` is argv, run in a fresh empty temp dir. The task passes when
-    the command exits 0 (the mechanical check; the evaluator module that
-    owns scoring lands Day 2).
+    the command exits 0 (the mechanical check lives in the evaluator module).
     """
 
     id: str
     description: str
     command: list[str]
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
-
-    def check(self, exit_code: int) -> bool:
-        """Mechanical pass/fail: exit code 0 passes. Moved to the evaluator Day 2."""
-        return exit_code == 0
 
 
 @dataclass(frozen=True)

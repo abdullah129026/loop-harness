@@ -32,6 +32,8 @@ class ResultRow:
     cost_estimated: float | None = None
     cost_basis: str | None = None
     judged: bool = False
+    failure_signature: str | None = None
+    evidence: str | None = None
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
