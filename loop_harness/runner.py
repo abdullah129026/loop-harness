@@ -32,10 +32,15 @@ DEFAULT_CONFIG: dict = {
 
 
 def run_experiment(task_set: TaskSet, config: dict | None = None,
-                   runs_dir: str | Path = "runs") -> tuple[str, list[ResultRow]]:
-    """Run every task once, log each attempt, write the summary. Returns (run_id, rows)."""
+                   runs_dir: str | Path = "runs", run_id: str | None = None
+                   ) -> tuple[str, list[ResultRow]]:
+    """Run every task once, log each attempt, write the summary. Returns (run_id, rows).
+
+    `run_id` is normally generated; the console passes one in so it can
+    register the run as active before the thread starts.
+    """
     config = {**DEFAULT_CONFIG, **(config or {})}
-    run_id = new_run_id()
+    run_id = run_id or new_run_id()
     rows: list[ResultRow] = []
     for task in task_set.tasks:
         att = actor.attempt(task, attempt_no=1)

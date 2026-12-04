@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loop Harness — Test Console</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2em auto;
+         padding: 0 1em; color: #1a1a1a; background: #fff; line-height: 1.5; }
+  h1 { font-size: 1.5em; margin-bottom: 0; }
+  h2 { font-size: 1.15em; border-bottom: 1px solid #ddd; padding-bottom: .25em; }
+  .note { color: #555; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .5em 0; }
+  th, td { border: 1px solid #ddd; padding: .4em .6em; text-align: left;
+           vertical-align: top; }
+  th { background: #f4f4f4; }
+  .pass { color: #0a7a0a; font-weight: bold; }
+  .fail { color: #b00020; font-weight: bold; }
+  code { font-size: .9em; background: #f4f4f4; padding: 0 .25em; }
+  pre { background: #f4f4f4; padding: .5em; overflow-x: auto; white-space: pre-wrap; }
+  fieldset { border: 1px solid #ddd; margin: .5em 0; padding: .75em; }
+  label { display: block; margin: .4em 0; }
+  button { padding: .4em 1em; cursor: pointer; }
+  #status { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Loop Harness — Test Console</h1>
+<p class="note">Local only. Runs are data in <code>runs/</code>; this page renders
+whatever run you pick. Nothing here leaves this machine.</p>
+
+<h2>Start a run</h2>
+<form id="run-form">
+  <label>Task set
+    <select id="task-set" required></select>
+  </label>
+  <fieldset>
+    <legend>Experiment switches</legend>
+    <label>Experiment
+      <select id="experiment">
+        <option value="1">1 — baseline: single attempt, no loop</option>
+        <option value="2">2 — ungoverned loop</option>
+        <option value="3">3 — governed loop</option>
+        <option value="4">4 — governed loop, attempt memory off</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="governor"> Governor on</label>
+    <label><input type="checkbox" id="memory"> Attempt memory on</label>
+    <label><input type="checkbox" id="feedback-loop"> Feedback loop on</label>
+    <label>Model (blank = default)
+      <input type="text" id="model" placeholder="e.g. cheap-default">
+    </label>
+    <label>Max attempts per task
+      <input type="number" id="max-attempts" value="1" min="1" max="10">
+    </label>
+  </fieldset>
+  <button type="submit">Launch run</button>
+  <span id="launch-msg" class="note"></span>
+</form>
+<p class="note">Loop switches are recorded with every row. They take effect when
+their parts land: memory on Day 4, governor on Day 5. Until then a run is the
+baseline shape whatever the switches say.</p>
+
+<h2>Run detail</h2>
+<p><label>Run
+  <select id="run-select"><option value="">— pick a run —</option></select>
+</label>
+<button id="refresh-runs" type="button">Refresh list</button>
+<span id="status"></span></p>
+<div id="run-detail"><p class="note">No run selected.</p></div>
+
+<h2>Compare runs</h2>
+<p class="note">Every run side by side: score and config. Judged scores are
+flagged in the detail view, never mixed silently into mechanical ones.</p>
+<button id="refresh-compare" type="button">Refresh table</button>
+<div id="compare"></div>
+
+<script>
+"use strict";
+
+// All rendering uses textContent, never innerHTML with data: evidence and
+// failure signatures come from task output and must not become markup.
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  if (cls) node.className = cls;
+  return node;
+}
+function cell(value) {
+  return el("td", value === null || value === undefined ? "—" : value);
+}
+function fmtNum(value, digits) {
+  return value === null || value === undefined ? "—" : Number(value).toFixed(digits);
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function loadTaskSets() {
+  const data = await api("/api/task-sets");
+  const select = document.getElementById("task-set");
+  select.replaceChildren();
+  for (const set of data.task_sets) {
+    const opt = el("option", set.version + " (" + set.tasks.length + " tasks)");
+    opt.value = set.name;
+    select.appendChild(opt);
+  }
+  if (!data.task_sets.length) {
+    select.appendChild(el("option", "no task sets found"));
+  }
+}
+
+async function loadRunList() {
+  const data = await api("/api/runs");
+  const select = document.getElementById("run-select");
+  const current = select.value;
+  select.replaceChildren(el("option", "— pick a run —"));
+  for (const run of data.runs) {
+    const label = run.run_id.slice(0, 8) + " — " + (run.task_set_version || "?")
+      + " — " + (run.score || "…") + " — " + run.status;
+    const opt = el("option", label);
+    opt.value = run.run_id;
+    select.appendChild(opt);
+  }
+  if (current && data.runs.some((r) => r.run_id === current)) select.value = current;
+  renderCompare(data.runs);
+  return data.runs;
+}
+
+function renderCompare(runs) {
+  const host = document.getElementById("compare");
+  host.replaceChildren();
+  if (!runs.length) {
+    host.appendChild(el("p", "No runs yet.", "note"));
+    return;
+  }
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
+                   "Experiment", "Governor", "Memory", "Feedback", "Model",
+                   "Max attempts"]) {
+    head.appendChild(el("th", h));
+  }
+  table.appendChild(head);
+  for (const run of runs) {
+    const row = el("tr");
+    const cfg = run.config || {};
+    row.appendChild(cell(run.run_id.slice(0, 8)));
+    row.appendChild(cell(run.task_set_version));
+    row.appendChild(cell(run.score));
+    row.appendChild(cell(fmtNum(run.total_wall_time_s, 3)));
+    row.appendChild(cell(run.total_tokens));
+    row.appendChild(cell(run.total_cost_estimated));
+    row.appendChild(cell(cfg.experiment));
+    row.appendChild(cell(cfg.governor));
+    row.appendChild(cell(cfg.memory));
+    row.appendChild(cell(cfg.feedback_loop));
+    row.appendChild(cell(cfg.model));
+    row.appendChild(cell(cfg.max_attempts_per_task));
+    table.appendChild(row);
+  }
+  host.appendChild(table);
+}
+
+function renderDetail(run) {
+  const host = document.getElementById("run-detail");
+  const status = document.getElementById("status");
+  host.replaceChildren();
+  status.textContent = run.status;
+  const totals = el("p");
+  const passed = run.rows.filter((r) => r.passed).length;
+  const time = run.rows.reduce((s, r) => s + (r.wall_time_s || 0), 0);
+  const tokens = run.rows.reduce((s, r) => s + (r.tokens || 0), 0);
+  const hasTokens = run.rows.some((r) => r.tokens !== null && r.tokens !== undefined);
+  totals.appendChild(el("strong", "Score so far: " + passed + "/" + run.rows.length
+    + "  ·  time: " + time.toFixed(3) + "s"
+    + "  ·  tokens: " + (hasTokens ? tokens : "—")
+    + "  ·  cost: " + (run.total_cost_estimated ?? "—")));
+  host.appendChild(totals);
+  if (!run.rows.length) {
+    host.appendChild(el("p", "No attempts yet.", "note"));
+    return;
+  }
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Task", "Attempt", "Verdict", "Failure signature", "Evidence",
+                   "Exit", "Time (s)"]) {
+    head.appendChild(el("th", h));
+  }
+  table.appendChild(head);
+  for (const row of run.rows) {
+    const tr = el("tr");
+    tr.appendChild(cell(row.task_id));
+    tr.appendChild(cell(row.attempt_no));
+    const verdict = el("td", row.passed ? "PASS" : "FAIL",
+      row.passed ? "pass" : "fail");
+    if (row.judged) verdict.textContent += " (judged)";
+    tr.appendChild(verdict);
+    tr.appendChild(cell(row.failure_signature));
+    tr.appendChild(cell(row.evidence));
+    tr.appendChild(cell(row.exit_code));
+    tr.appendChild(cell(fmtNum(row.wall_time_s, 3)));
+    table.appendChild(tr);
+  }
+  host.appendChild(table);
+}
+
+let selectedRun = "";
+let pollTimer = null;
+
+async function refreshDetail() {
+  if (!selectedRun) return;
+  try {
+    const run = await api("/api/runs/" + encodeURIComponent(selectedRun));
+    renderDetail(run);
+    if (run.status !== "running" && pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      loadRunList();
+    }
+  } catch (err) {
+    document.getElementById("status").textContent = "error: " + err.message;
+  }
+}
+
+document.getElementById("run-select").addEventListener("change", (event) => {
+  selectedRun = event.target.value;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (!selectedRun) {
+    document.getElementById("run-detail").replaceChildren(
+      el("p", "No run selected.", "note"));
+    document.getElementById("status").textContent = "";
+    return;
+  }
+  refreshDetail();
+  pollTimer = setInterval(refreshDetail, 1000);
+});
+
+document.getElementById("refresh-runs").addEventListener("click", loadRunList);
+document.getElementById("refresh-compare").addEventListener("click", loadRunList);
+
+document.getElementById("run-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const msg = document.getElementById("launch-msg");
+  const model = document.getElementById("model").value.trim();
+  const config = {
+    experiment: Number(document.getElementById("experiment").value),
+    governor: document.getElementById("governor").checked,
+    memory: document.getElementById("memory").checked,
+    feedback_loop: document.getElementById("feedback-loop").checked,
+    model: model || null,
+    max_attempts_per_task: Number(document.getElementById("max-attempts").value),
+  };
+  try {
+    const run = await api("/api/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        task_set: document.getElementById("task-set").value,
+        config: config,
+      }),
+    });
+    msg.textContent = "Launched run " + run.run_id.slice(0, 8) + ".";
+    await loadRunList();
+    selectedRun = run.run_id;
+    document.getElementById("run-select").value = run.run_id;
+    if (pollTimer) clearInterval(pollTimer);
+    refreshDetail();
+    pollTimer = setInterval(refreshDetail, 1000);
+  } catch (err) {
+    msg.textContent = "Launch failed: " + err.message;
+  }
+});
+
+loadTaskSets().catch((err) => {
+  document.getElementById("task-set").replaceChildren(
+    el("option", "failed to load task sets: " + err.message));
+});
+loadRunList().catch(() => {});
+</script>
+</body>
+</html>

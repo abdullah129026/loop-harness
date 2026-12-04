@@ -9,7 +9,7 @@ beat an ungoverned one, measured against a benchmark the loop cannot touch?
 
 ## How it works
 
-Five parts plus a test console (the console lands Day 3):
+Five parts plus a test console:
 
 1. **Actor** (`loop_harness/actor.py`) — attempts one task, gets one attempt.
    Day 1 placeholder executes the task's declared command directly. The real
@@ -28,6 +28,11 @@ Five parts plus a test console (the console lands Day 3):
    configuration across a whole frozen task set and writes a results table.
    An experiment is pure configuration: governor on/off, memory on/off,
    feedback on/off, model choice, budget.
+6. **Test console** (`loop_harness/console.py`, `console.html`) — plain HTML
+   served by the harness on the local machine (loopback only, no build step).
+   Start a run from a form, watch it live, read any finished run in full,
+   compare runs side by side. It renders whatever is in `runs/`; it never
+   generates per-run pages.
 
 ## Running it
 
@@ -38,6 +43,20 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Results land in `runs/<run-id>/`: one JSONL row per task attempt
 (`results.jsonl`) plus a `summary.json` with the headline score.
+
+## Test console
+
+```sh
+.venv/bin/python -m loop_harness.console [--port 8123]
+```
+
+Open http://127.0.0.1:8123/ in a browser. Pick a task set, set the
+experiment switches, launch, and watch the run live; finished runs can be
+read in full (every attempt with its evaluator evidence) and compared side
+by side in the results table. The console binds loopback only and validates
+every input at the boundary: task set names must be one of the discovered
+sets, config switches are type- and range-checked, run ids are validated
+before any path is touched.
 
 ## Task sets
 
