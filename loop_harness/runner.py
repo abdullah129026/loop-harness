@@ -1,9 +1,13 @@
 """Benchmark runner: one experiment configuration across a frozen task set.
 
-Day 1: single attempt per task (experiment 1, the baseline shape). The
-config switches are recorded with every row; they take effect as their
-parts land (loop/memory/governor, Days 4-5). The runner never touches the
-task set: it only reads it.
+Day 4: the attempt loop is real. When the config's feedback loop is on, a
+failed task is retried up to `max_attempts_per_task`, each retry receiving
+the governor-released memory view of its earlier attempts (only when the
+`memory` switch is on; experiment 4 withholds it). Every attempt is stored
+in the run's append-only memory, whatever the switches say. The stop rule
+and budgets are the governor's job and land Day 5, so an ungoverned loop
+retries until it passes or the attempt budget runs out. The runner never
+touches the task set: it only reads it.
 
 Usage:
     python -m loop_harness.runner task_sets/trivial-v1.json [--runs-dir runs]
@@ -18,7 +22,8 @@ from pathlib import Path
 
 from . import actor
 from .evaluator import evaluate
-from .results import ResultRow, append_result, new_run_id, write_summary
+from .memory import MemoryStore, release_view
+from .results import ResultRow, append_result, new_run_id, run_dir, write_summary
 from .tasks import TaskSet, load_task_set
 
 DEFAULT_CONFIG: dict = {
@@ -34,36 +39,54 @@ DEFAULT_CONFIG: dict = {
 def run_experiment(task_set: TaskSet, config: dict | None = None,
                    runs_dir: str | Path = "runs", run_id: str | None = None
                    ) -> tuple[str, list[ResultRow]]:
-    """Run every task once, log each attempt, write the summary. Returns (run_id, rows).
+    """Run every task, retrying failed ones while the config's loop allows it.
 
-    `run_id` is normally generated; the console passes one in so it can
-    register the run as active before the thread starts.
+    Returns (run_id, rows). `run_id` is normally generated; the console
+    passes one in so it can register the run as active before the thread
+    starts.
     """
     config = {**DEFAULT_CONFIG, **(config or {})}
     run_id = run_id or new_run_id()
+    memory = MemoryStore(run_dir(runs_dir, run_id) / "memory.jsonl")
     rows: list[ResultRow] = []
     for task in task_set.tasks:
-        att = actor.attempt(task, attempt_no=1)
-        verdict = evaluate(att)
-        row = ResultRow(
-            run_id=run_id,
-            task_set_version=task_set.version,
-            config=config,
-            task_id=task.id,
-            attempt_no=1,
-            passed=verdict.passed,
-            exit_code=att.exit_code,
-            wall_time_s=round(att.wall_time_s, 3),
-            timed_out=att.timed_out,
-            tokens=att.tokens,
-            cost_estimated=att.cost_estimated,
-            cost_basis="no model calls in Day 1 scaffold" if att.cost_estimated is None else None,
-            judged=verdict.judged,
-            failure_signature=verdict.failure_signature,
-            evidence=verdict.evidence,
-        )
-        append_result(runs_dir, run_id, row)
-        rows.append(row)
+        for attempt_no in range(1, config["max_attempts_per_task"] + 1):
+            view = release_view(memory, task.id, attempt_no) if config["memory"] else []
+            att = actor.attempt(task, attempt_no=attempt_no, memory_view=view)
+            verdict = evaluate(att)
+            memory.append(
+                run_id=run_id,
+                task_id=task.id,
+                attempt_no=attempt_no,
+                tried=att.statement,
+                evidence=verdict.evidence,
+                failure_signature=verdict.failure_signature,
+                tokens=att.tokens,
+                wall_time_s=round(att.wall_time_s, 3),
+                cost_estimated=att.cost_estimated,
+            )
+            row = ResultRow(
+                run_id=run_id,
+                task_set_version=task_set.version,
+                config=config,
+                task_id=task.id,
+                attempt_no=attempt_no,
+                passed=verdict.passed,
+                exit_code=att.exit_code,
+                wall_time_s=round(att.wall_time_s, 3),
+                timed_out=att.timed_out,
+                tokens=att.tokens,
+                cost_estimated=att.cost_estimated,
+                cost_basis="no model calls in Day 1 scaffold" if att.cost_estimated is None else None,
+                judged=verdict.judged,
+                failure_signature=verdict.failure_signature,
+                evidence=verdict.evidence,
+                memory_seen=att.memory_seen,
+            )
+            append_result(runs_dir, run_id, row)
+            rows.append(row)
+            if verdict.passed or not config["feedback_loop"]:
+                break
     write_summary(runs_dir, run_id, task_set.version, config, rows)
     return run_id, rows
 
@@ -88,8 +111,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: cannot read config {args.config}: {exc}", file=sys.stderr)
             return 2
     run_id, rows = run_experiment(task_set, config, args.runs_dir)
-    passed = sum(1 for r in rows if r.passed)
-    print(f"run {run_id}: {passed}/{len(rows)} passed on {task_set.version}")
+    passed_tasks = {r.task_id for r in rows if r.passed}
+    print(f"run {run_id}: {len(passed_tasks)}/{len(task_set)} passed on {task_set.version} "
+          f"({len(rows)} attempts)")
     print(f"results in {Path(args.runs_dir) / run_id}")
     return 0
 

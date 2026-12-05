@@ -1,11 +1,11 @@
 """Actor: attempts one task, produces one attempt.
 
 Day 1 placeholder: executes the task's declared command directly in a fresh
-temp dir and returns what happened. The real actor is an LLM agent that
-receives a task plus a governor-released memory view and produces code,
-commands, and a statement of what it did and why; it lands with the
-memory/governor work (Days 4-5). The placeholder keeps the pipeline honest
-end to end from Day 1 without pretending to be the agent.
+temp dir and returns what happened. Day 4: it receives the governor-released
+memory view of earlier attempts on the task and records what it was given.
+The real LLM actor, which can change its mind from that view, lands with
+the governor work (Day 5). The placeholder keeps the pipeline honest end
+to end without pretending to be the agent.
 """
 
 from __future__ import annotations
@@ -20,7 +20,13 @@ from .tasks import Task
 
 @dataclass
 class Attempt:
-    """What one attempt produced. `tokens`/`cost` stay None: no model calls yet."""
+    """What one attempt produced. `tokens`/`cost` stay None: no model calls yet.
+
+    `statement` is the actor's own short account of what it did and why;
+    on a retry it names the failure it is responding to. `memory_seen` is
+    how many released memory entries the actor was given for this attempt:
+    the receipt that proves the view actually reached it.
+    """
 
     task_id: str
     attempt_no: int
@@ -31,11 +37,39 @@ class Attempt:
     timed_out: bool = False
     tokens: int | None = None
     cost_estimated: float | None = None
+    statement: str = ""
+    memory_seen: int = 0
 
 
-def attempt(task: Task, attempt_no: int = 1) -> Attempt:
-    """Run the task's command once in a fresh empty dir. No network, no secrets."""
+def _statement(task: Task, attempt_no: int, memory_view) -> str:
+    command = " ".join(task.command)
+    if attempt_no == 1 or not memory_view:
+        return f"attempt {attempt_no}: ran {command}"
+    last = memory_view[-1]
+    return (
+        f"attempt {attempt_no}: retry after {last.failure_signature or 'no failure recorded'}; "
+        f"ran {command}"
+    )
+
+
+def attempt(task: Task, attempt_no: int = 1, memory_view=()) -> Attempt:
+    """Run the task's command once in a fresh empty dir. No network, no secrets.
+
+    `memory_view` is the governor-released view of earlier attempts on this
+    task (Day 4: a list of MemoryEntry). The placeholder still runs the same
+    command: with no LLM yet there is nothing to change its mind, but the
+    view is received, counted, and recorded, so the loop plumbing is real
+    and the Day 5 actor can act on it.
+    """
     started = time.monotonic()
+    view = list(memory_view)
+    statement = _statement(task, attempt_no, view)
+    base = dict(
+        task_id=task.id,
+        attempt_no=attempt_no,
+        statement=statement,
+        memory_seen=len(view),
+    )
     try:
         with tempfile.TemporaryDirectory(prefix="loop-harness-") as workdir:
             try:
@@ -47,8 +81,7 @@ def attempt(task: Task, attempt_no: int = 1) -> Attempt:
                     timeout=task.timeout_seconds,
                 )
                 return Attempt(
-                    task_id=task.id,
-                    attempt_no=attempt_no,
+                    **base,
                     exit_code=proc.returncode,
                     stdout=proc.stdout,
                     stderr=proc.stderr,
@@ -56,8 +89,7 @@ def attempt(task: Task, attempt_no: int = 1) -> Attempt:
                 )
             except subprocess.TimeoutExpired as exc:
                 return Attempt(
-                    task_id=task.id,
-                    attempt_no=attempt_no,
+                    **base,
                     exit_code=None,
                     stdout=exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or ""),
                     stderr=exc.stderr.decode() if isinstance(exc.stderr, bytes) else (exc.stderr or ""),
@@ -67,8 +99,7 @@ def attempt(task: Task, attempt_no: int = 1) -> Attempt:
     except OSError as exc:
         # Command itself could not start (e.g. binary missing): a failed attempt.
         return Attempt(
-            task_id=task.id,
-            attempt_no=attempt_no,
+            **base,
             exit_code=None,
             stdout="",
             stderr=f"could not start command: {exc}",

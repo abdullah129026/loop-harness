@@ -34,6 +34,7 @@ class ResultRow:
     judged: bool = False
     failure_signature: str | None = None
     evidence: str | None = None
+    memory_seen: int = 0
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -58,8 +59,15 @@ def append_result(base: str | Path, run_id: str, row: ResultRow) -> Path:
 
 def write_summary(base: str | Path, run_id: str, task_set_version: str, config: dict,
                   rows: list[ResultRow]) -> Path:
-    """Write summary.json: score, attempts, tokens, time, cost. Returns its path."""
-    passed = sum(1 for r in rows if r.passed)
+    """Write summary.json: score, attempts, tokens, time, cost. Returns its path.
+
+    Score is per task (a task passes if any of its attempts passed), not per
+    row: a loop run has more rows than tasks, and counting rows would let
+    retries inflate the denominator.
+    """
+    task_ids = {r.task_id for r in rows}
+    passed_tasks = {r.task_id for r in rows if r.passed}
+    passed = len(passed_tasks)
     total_time = round(sum(r.wall_time_s for r in rows), 3)
     total_tokens = sum(r.tokens for r in rows if r.tokens is not None)
     total_cost = sum(r.cost_estimated for r in rows if r.cost_estimated is not None)
@@ -67,9 +75,10 @@ def write_summary(base: str | Path, run_id: str, task_set_version: str, config: 
         "run_id": run_id,
         "task_set_version": task_set_version,
         "config": config,
-        "tasks": len(rows),
+        "tasks": len(task_ids),
         "passed": passed,
-        "score": f"{passed}/{len(rows)}" if rows else "0/0",
+        "score": f"{passed}/{len(task_ids)}" if task_ids else "0/0",
+        "attempts": len(rows),
         "total_wall_time_s": total_time,
         "total_tokens": total_tokens if any(r.tokens is not None for r in rows) else None,
         "total_cost_estimated": total_cost if any(r.cost_estimated is not None for r in rows) else None,

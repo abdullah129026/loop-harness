@@ -12,8 +12,10 @@ beat an ungoverned one, measured against a benchmark the loop cannot touch?
 Five parts plus a test console:
 
 1. **Actor** (`loop_harness/actor.py`) — attempts one task, gets one attempt.
-   Day 1 placeholder executes the task's declared command directly. The real
-   LLM actor lands with the memory/governor work (Days 4-5).
+   Day 1 placeholder executes the task's declared command directly. Day 4:
+   it receives the governor-released memory view of earlier attempts and
+   records what it was given. The real LLM actor lands with the governor
+   work (Day 5).
 2. **Evaluator** (`loop_harness/evaluator.py`) — scores an attempt against
    the task's own reality: exit code 0 passes, anything else fails, with a
    verdict record (pass/fail, evidence, failure signature). The signature is
@@ -22,10 +24,17 @@ Five parts plus a test console:
    runs, and the exit code plus last error line kept so different failures
    stay distinct. Mechanical only so far; judged scores, when they exist,
    will be flagged as judged, never mixed in silently.
-3. **Memory** — append-only attempt log. Lands Day 4.
+3. **Memory** (`loop_harness/memory.py`) — append-only attempt log, hash
+   chained so edits and deletions are detected on read; frozen entries, no
+   update or delete method. The actor only ever sees the governor's release
+   view (earlier attempts on the same task). Shipped Day 4.
 4. **Governor** — budgets, the stop rule, promotion. Lands Day 5.
 5. **Benchmark runner** (`loop_harness/runner.py`) — runs one experiment
-   configuration across a whole frozen task set and writes a results table.
+   configuration over a frozen task set, retrying failed tasks while the
+   config's feedback loop allows it (up to `max_attempts_per_task`), each
+   retry carrying the released memory view when the `memory` switch is on.
+   Score in `summary.json` is per task, not per row, so retries never
+   inflate the denominator; `attempts` counts rows.
    An experiment is pure configuration: governor on/off, memory on/off,
    feedback on/off, model choice, budget.
 6. **Test console** (`loop_harness/console.py`, `console.html`) — plain HTML
@@ -42,7 +51,8 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Results land in `runs/<run-id>/`: one JSONL row per task attempt
-(`results.jsonl`) plus a `summary.json` with the headline score.
+(`results.jsonl`), the append-only memory log (`memory.jsonl`), plus a
+`summary.json` with the headline score.
 
 ## Test console
 
@@ -71,8 +81,9 @@ failing task, proving the pipeline end to end.
 
 ## Experiments
 
-Day 1 records the config switches and runs the baseline shape (single
-attempt per task). The switches take effect as their parts land:
+Day 4: the feedback-loop and memory switches work (a failed task retries
+up to `max_attempts_per_task`, each retry carrying the released memory view
+when `memory` is on). The governor switch takes effect Day 5.
 
 - Experiment 1: single attempt, no loop (baseline).
 - Experiment 2: ungoverned loop (feedback on, memory on, governor off).
