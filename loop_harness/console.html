@@ -52,13 +52,19 @@ whatever run you pick. Nothing here leaves this machine.</p>
     <label>Max attempts per task
       <input type="number" id="max-attempts" value="1" min="1" max="10">
     </label>
+    <label>Max tokens per task (blank = no cap)
+      <input type="number" id="max-tokens" min="1" placeholder="no cap">
+    </label>
+    <label>Max time per task, seconds (blank = no cap)
+      <input type="number" id="max-time" min="1" placeholder="no cap">
+    </label>
   </fieldset>
   <button type="submit">Launch run</button>
   <span id="launch-msg" class="note"></span>
 </form>
-<p class="note">Loop switches are recorded with every row. They take effect when
-their parts land: memory on Day 4, governor on Day 5. Until then a run is the
-baseline shape whatever the switches say.</p>
+<p class="note">Picking an experiment sets the switches below to that experiment's
+canonical values; you can still change any of them before launching, and
+the config recorded with the run is exactly what was sent.</p>
 
 <h2>Run detail</h2>
 <p><label>Run
@@ -140,6 +146,7 @@ function renderCompare(runs) {
   const table = el("table");
   const head = el("tr");
   for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
+                   "Stop rule", "Promotions",
                    "Experiment", "Governor", "Memory", "Feedback", "Model",
                    "Max attempts"]) {
     head.appendChild(el("th", h));
@@ -154,6 +161,8 @@ function renderCompare(runs) {
     row.appendChild(cell(fmtNum(run.total_wall_time_s, 3)));
     row.appendChild(cell(run.total_tokens));
     row.appendChild(cell(run.total_cost_estimated));
+    row.appendChild(cell(run.stop_rule_firings));
+    row.appendChild(cell(run.promotions));
     row.appendChild(cell(cfg.experiment));
     row.appendChild(cell(cfg.governor));
     row.appendChild(cell(cfg.memory));
@@ -211,6 +220,25 @@ function renderDetail(run) {
 let selectedRun = "";
 let pollTimer = null;
 
+// Picking an experiment presets its canonical switches (and a loop-sized
+// attempt budget for experiments 2-4); the user can still change any of
+// them, and what is sent is what the run records.
+const EXPERIMENT_PRESETS = {
+  1: { governor: false, memory: false, feedback_loop: false, max_attempts: 1 },
+  2: { governor: false, memory: true, feedback_loop: true, max_attempts: 3 },
+  3: { governor: true, memory: true, feedback_loop: true, max_attempts: 3 },
+  4: { governor: true, memory: false, feedback_loop: true, max_attempts: 3 },
+};
+
+document.getElementById("experiment").addEventListener("change", (event) => {
+  const preset = EXPERIMENT_PRESETS[Number(event.target.value)];
+  if (!preset) return;
+  document.getElementById("governor").checked = preset.governor;
+  document.getElementById("memory").checked = preset.memory;
+  document.getElementById("feedback-loop").checked = preset.feedback_loop;
+  document.getElementById("max-attempts").value = preset.max_attempts;
+});
+
 async function refreshDetail() {
   if (!selectedRun) return;
   try {
@@ -246,6 +274,8 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
   event.preventDefault();
   const msg = document.getElementById("launch-msg");
   const model = document.getElementById("model").value.trim();
+  const maxTokens = document.getElementById("max-tokens").value;
+  const maxTime = document.getElementById("max-time").value;
   const config = {
     experiment: Number(document.getElementById("experiment").value),
     governor: document.getElementById("governor").checked,
@@ -253,6 +283,8 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
     feedback_loop: document.getElementById("feedback-loop").checked,
     model: model || null,
     max_attempts_per_task: Number(document.getElementById("max-attempts").value),
+    max_tokens_per_task: maxTokens ? Number(maxTokens) : null,
+    max_time_s_per_task: maxTime ? Number(maxTime) : null,
   };
   try {
     const run = await api("/api/runs", {

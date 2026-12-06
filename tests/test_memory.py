@@ -149,6 +149,9 @@ def test_loop_retries_with_memory_view(tmp_path):
 
 
 def test_loop_with_memory_off_withholds_the_view(tmp_path):
+    # Day 5: with the governor on, the stop rule fires on the second
+    # identical failure, so the loop is cut short at 2 attempts instead of
+    # running out the 3-attempt budget.
     run_id, rows = run_experiment(
         _trivial_set(),
         config={"experiment": 4, "feedback_loop": True, "memory": False,
@@ -156,10 +159,13 @@ def test_loop_with_memory_off_withholds_the_view(tmp_path):
         runs_dir=tmp_path / "runs",
     )
     fail_rows = [r for r in rows if r.task_id == "trivial-fail"]
-    assert [r.attempt_no for r in fail_rows] == [1, 2, 3]  # loop still retries
+    assert [r.attempt_no for r in fail_rows] == [1, 2]  # stop rule fired
     assert all(r.memory_seen == 0 for r in rows)  # but the actor saw nothing
     # The store still audits the run; only the release was withheld.
-    assert len(MemoryStore(tmp_path / "runs" / run_id / "memory.jsonl")) == 4
+    assert len(MemoryStore(tmp_path / "runs" / run_id / "memory.jsonl")) == 3
+    import json
+    summary = json.loads((tmp_path / "runs" / run_id / "summary.json").read_text())
+    assert summary["stop_rule_firings"] == 1
 
 
 def test_baseline_still_single_attempt(tmp_path):

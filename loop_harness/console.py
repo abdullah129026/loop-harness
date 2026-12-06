@@ -50,6 +50,8 @@ CONFIG_SPEC = {
     "feedback_loop": ("bool", None, None),
     "model": ("str_or_none", None, None),
     "max_attempts_per_task": ("int", 1, 10),
+    "max_tokens_per_task": ("int_or_none", 1, None),
+    "max_time_s_per_task": ("int_or_none", 1, None),
 }
 
 
@@ -70,6 +72,12 @@ def validate_config(raw: object) -> dict:
                 raise ValueError(f"config {key!r} must be an integer")
             if not low <= value <= high:
                 raise ValueError(f"config {key!r} must be between {low} and {high}")
+        elif kind == "int_or_none":
+            if value is not None:
+                if isinstance(value, bool) or not isinstance(value, int):
+                    raise ValueError(f"config {key!r} must be an integer or null")
+                if value < low:
+                    raise ValueError(f"config {key!r} must be at least {low}")
         elif kind == "str_or_none":
             if value is not None and not isinstance(value, str):
                 raise ValueError(f"config {key!r} must be a string or null")
@@ -130,6 +138,8 @@ def run_overview(runs_dir: str | Path, run_id: str, active: set[str]) -> dict:
         "total_wall_time_s": summary.get("total_wall_time_s"),
         "total_tokens": summary.get("total_tokens"),
         "total_cost_estimated": summary.get("total_cost_estimated"),
+        "stop_rule_firings": summary.get("stop_rule_firings"),
+        "promotions": summary.get("promotions"),
     }
 
 

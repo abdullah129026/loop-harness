@@ -3,9 +3,11 @@
 Day 1 placeholder: executes the task's declared command directly in a fresh
 temp dir and returns what happened. Day 4: it receives the governor-released
 memory view of earlier attempts on the task and records what it was given.
-The real LLM actor, which can change its mind from that view, lands with
-the governor work (Day 5). The placeholder keeps the pipeline honest end
-to end without pretending to be the agent.
+Day 5 keeps the placeholder: with no model call anywhere in the harness yet,
+there is nothing for a real LLM actor to change its mind with, and the
+governor's promotion hook waits for an actor that can actually propose. The
+placeholder keeps the pipeline honest end to end without pretending to be
+the agent.
 """
 
 from __future__ import annotations

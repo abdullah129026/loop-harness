@@ -28,7 +28,21 @@ Five parts plus a test console:
    chained so edits and deletions are detected on read; frozen entries, no
    update or delete method. The actor only ever sees the governor's release
    view (earlier attempts on the same task). Shipped Day 4.
-4. **Governor** — budgets, the stop rule, promotion. Lands Day 5.
+4. **Governor** (`loop_harness/governor.py`) — budgets, the stop rule,
+   promotion. Shipped Day 5. An experiment number sets the canonical
+   switches (1: baseline, 2: ungoverned loop, 3: governed loop, 4:
+   governed loop with attempt memory off); any switch set explicitly
+   wins over the canonical value. After each failed attempt the governor
+   checks the per-task budget (attempts, tokens, time) and then the stop
+   rule (same failure signature twice in a row means stop; it fires only
+   when it cuts a loop that had attempts left). A task that passes after
+   a failure promotes the winning attempt's statement plus the signature
+   it overcame; first-try passes and failed tasks promote nothing. Every
+   task ends with a decision record in `runs/<run-id>/governor.jsonl`,
+   promotions in `promotions.jsonl`, and `stop_rule_firings` /
+   `promotions` counts in `summary.json`. With the governor off, the
+   loop retries until it passes or the attempt budget runs out, and no
+   stop rule or promotion applies.
 5. **Benchmark runner** (`loop_harness/runner.py`) — runs one experiment
    configuration over a frozen task set, retrying failed tasks while the
    config's feedback loop allows it (up to `max_attempts_per_task`), each
@@ -51,8 +65,9 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Results land in `runs/<run-id>/`: one JSONL row per task attempt
-(`results.jsonl`), the append-only memory log (`memory.jsonl`), plus a
-`summary.json` with the headline score.
+(`results.jsonl`), the append-only memory log (`memory.jsonl`), a
+governor decision per task (`governor.jsonl`), promotions if any
+(`promotions.jsonl`), plus a `summary.json` with the headline score.
 
 ## Test console
 
@@ -81,9 +96,13 @@ failing task, proving the pipeline end to end.
 
 ## Experiments
 
-Day 4: the feedback-loop and memory switches work (a failed task retries
+Day 5: the governor switch works, and the experiment number now sets the
+canonical switches (an explicit switch still wins). A failed task retries
 up to `max_attempts_per_task`, each retry carrying the released memory view
-when `memory` is on). The governor switch takes effect Day 5.
+when `memory` is on; with the governor on, the loop also stops on a
+repeated failure signature or a spent budget (attempts, tokens, or time),
+and a retry that works is promoted. The console form presets the switches
+when you pick an experiment.
 
 - Experiment 1: single attempt, no loop (baseline).
 - Experiment 2: ungoverned loop (feedback on, memory on, governor off).

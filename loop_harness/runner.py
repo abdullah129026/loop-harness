@@ -1,13 +1,14 @@
 """Benchmark runner: one experiment configuration across a frozen task set.
 
-Day 4: the attempt loop is real. When the config's feedback loop is on, a
-failed task is retried up to `max_attempts_per_task`, each retry receiving
-the governor-released memory view of its earlier attempts (only when the
-`memory` switch is on; experiment 4 withholds it). Every attempt is stored
-in the run's append-only memory, whatever the switches say. The stop rule
-and budgets are the governor's job and land Day 5, so an ungoverned loop
-retries until it passes or the attempt budget runs out. The runner never
-touches the task set: it only reads it.
+Day 5: the governor is wired in. When the config's governor switch is on,
+each failed attempt goes through the governor: budgets (attempts, tokens,
+time) and the stop rule (same failure signature twice in a row) decide
+whether the loop continues, and a task that passes after a failure gets a
+promotion decision. Every task ends with a decision record in
+`governor.jsonl`; promotions land in `promotions.jsonl`. With the governor
+off, the loop behaves as Day 4 did (retry until pass or the attempt budget
+runs out) and no stop rule or promotion applies. The runner never touches
+the task set: it only reads it.
 
 Usage:
     python -m loop_harness.runner task_sets/trivial-v1.json [--runs-dir runs]
@@ -22,18 +23,17 @@ from pathlib import Path
 
 from . import actor
 from .evaluator import evaluate
-from .memory import MemoryStore, release_view
+from .governor import (
+    DEFAULT_CONFIG,
+    Governor,
+    TaskDecision,
+    append_decision,
+    append_promotion,
+    resolve_config,
+)
+from .memory import MemoryStore
 from .results import ResultRow, append_result, new_run_id, run_dir, write_summary
 from .tasks import TaskSet, load_task_set
-
-DEFAULT_CONFIG: dict = {
-    "experiment": 1,
-    "governor": False,
-    "memory": False,
-    "feedback_loop": False,
-    "model": None,
-    "max_attempts_per_task": 1,
-}
 
 
 def run_experiment(task_set: TaskSet, config: dict | None = None,
@@ -45,16 +45,22 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
     passes one in so it can register the run as active before the thread
     starts.
     """
-    config = {**DEFAULT_CONFIG, **(config or {})}
+    config = resolve_config(config)
     run_id = run_id or new_run_id()
+    governor = Governor(config)
     memory = MemoryStore(run_dir(runs_dir, run_id) / "memory.jsonl")
     rows: list[ResultRow] = []
+    decisions: list[TaskDecision] = []
     for task in task_set.tasks:
+        task_entries = []
+        outcome: str | None = None
+        stop_rule_fired = False
+        budget_reason: str | None = None
         for attempt_no in range(1, config["max_attempts_per_task"] + 1):
-            view = release_view(memory, task.id, attempt_no) if config["memory"] else []
+            view = governor.release_view(memory, task.id, attempt_no)
             att = actor.attempt(task, attempt_no=attempt_no, memory_view=view)
             verdict = evaluate(att)
-            memory.append(
+            entry = memory.append(
                 run_id=run_id,
                 task_id=task.id,
                 attempt_no=attempt_no,
@@ -65,6 +71,7 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                 wall_time_s=round(att.wall_time_s, 3),
                 cost_estimated=att.cost_estimated,
             )
+            task_entries.append(entry)
             row = ResultRow(
                 run_id=run_id,
                 task_set_version=task_set.version,
@@ -85,9 +92,51 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
             )
             append_result(runs_dir, run_id, row)
             rows.append(row)
-            if verdict.passed or not config["feedback_loop"]:
+            if verdict.passed:
+                outcome = "passed"
                 break
-    write_summary(runs_dir, run_id, task_set.version, config, rows)
+            if not config["feedback_loop"]:
+                outcome = "failed"
+                break
+            if governor.enabled:
+                loop = governor.check(task_entries)
+                if loop.action == "stop":
+                    if loop.reason == "stop_rule":
+                        outcome = "stop_rule"
+                        stop_rule_fired = True
+                    else:
+                        outcome = "budget_exhausted"
+                        budget_reason = {
+                            "budget_attempts": "attempts",
+                            "budget_tokens": "tokens",
+                            "budget_time": "time",
+                        }[loop.reason]
+                    break
+        else:
+            # Ungoverned loop ran out of attempts: the budget, not a
+            # decision, ended the task.
+            outcome = "budget_exhausted"
+            budget_reason = "attempts"
+        promotion = (governor.decide_promotion(task.id, task_entries)
+                     if governor.enabled else None)
+        if promotion is not None:
+            append_promotion(runs_dir, run_id, promotion)
+        decision = TaskDecision(
+            task_id=task.id,
+            outcome=outcome,
+            attempts_used=len(task_entries),
+            stop_rule_fired=stop_rule_fired,
+            budget_reason=budget_reason,
+            governor_enabled=governor.enabled,
+            promotion=promotion.to_dict() if promotion is not None else None,
+        )
+        append_decision(runs_dir, run_id, decision)
+        decisions.append(decision)
+    write_summary(
+        runs_dir, run_id, task_set.version, config, rows,
+        stop_rule_firings=sum(d.stop_rule_fired for d in decisions),
+        promotions=sum(d.promotion is not None for d in decisions),
+    )
     return run_id, rows
 
 
@@ -110,7 +159,11 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError) as exc:
             print(f"error: cannot read config {args.config}: {exc}", file=sys.stderr)
             return 2
-    run_id, rows = run_experiment(task_set, config, args.runs_dir)
+    try:
+        run_id, rows = run_experiment(task_set, config, args.runs_dir)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     passed_tasks = {r.task_id for r in rows if r.passed}
     print(f"run {run_id}: {len(passed_tasks)}/{len(task_set)} passed on {task_set.version} "
           f"({len(rows)} attempts)")
