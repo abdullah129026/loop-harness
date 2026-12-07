@@ -23,7 +23,10 @@ from loop_harness.patchpilot_check import main as check_main
 from loop_harness.tasks import Task, load_task_set
 
 SET_PATH = Path(__file__).parent.parent / "task_sets" / "patchpilot-v1.json"
-FIXTURES = Path("/home/hatch/workspace/patchpilot/scripts/fixture_issues.json")
+# Checked-in copy of PatchPilot's fixture_issues.json: the independent
+# source the set is verified against. It lives in the repo so CI can run
+# this test; the set itself must match it entry for entry.
+FIXTURES = Path(__file__).parent / "fixtures" / "patchpilot-fixture-issues.json"
 
 
 def fake_run_factory(script, responses=None, record=None):
