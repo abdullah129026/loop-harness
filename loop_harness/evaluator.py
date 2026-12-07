@@ -111,3 +111,42 @@ def evaluate(attempt: Attempt) -> Verdict:
         failure_signature=failure_signature(attempt),
         evidence=evidence,
     )
+
+
+def evaluate_repro(attempt: Attempt, error_signature: str) -> Verdict:
+    """Score a PatchPilot reproduction attempt.
+
+    A pass needs more than exit 0: the recorded error signature must appear
+    in the attempt output, because that is what "the bug reproduced" means.
+    The check script exits 0 exactly when it saw the signature, so in the
+    normal path this agrees with `evaluate`; this is the independent check
+    that the Docker reproduction really happened, not just a clean exit.
+    A signature that never appears fails as `repro-not-observed`, even on
+    exit 0, so a fixed repo or a swallowed error can never score a pass.
+    """
+    if attempt.timed_out:
+        return Verdict(
+            passed=False,
+            failure_signature="timeout",
+            evidence=f"timed out after {attempt.wall_time_s:.1f}s",
+        )
+    if attempt.exit_code is None:
+        evidence = _evidence_tail(attempt.stderr) or "command could not start"
+        return Verdict(passed=False, failure_signature="not_started", evidence=evidence)
+    combined = attempt.stdout + "\n" + attempt.stderr
+    if error_signature in combined:
+        return Verdict(
+            passed=True,
+            failure_signature=None,
+            evidence=f"reproduced: {error_signature}",
+        )
+    evidence = _evidence_tail(attempt.stderr) or _evidence_tail(attempt.stdout)
+    evidence = (
+        f"exit {attempt.exit_code}: expected error signature not observed"
+        + (f"\n{evidence}" if evidence else "")
+    )
+    return Verdict(
+        passed=False,
+        failure_signature=f"exit_{attempt.exit_code}:repro-not-observed",
+        evidence=evidence,
+    )

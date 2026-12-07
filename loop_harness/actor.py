@@ -8,16 +8,25 @@ there is nothing for a real LLM actor to change its mind with, and the
 governor's promotion hook waits for an actor that can actually propose. The
 placeholder keeps the pipeline honest end to end without pretending to be
 the agent.
+Day 6: task commands run with the repo root on PYTHONPATH, so a command
+that invokes a harness module (`python -m loop_harness.patchpilot_check`)
+resolves from the fresh temp dir it runs in.
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import tempfile
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from .tasks import Task
+
+# Repo root (the parent of this package): task commands run in a fresh
+# temp dir, so the harness modules must be reachable from there.
+_REPO_ROOT = str(Path(__file__).resolve().parents[1])
 
 
 @dataclass
@@ -75,12 +84,18 @@ def attempt(task: Task, attempt_no: int = 1, memory_view=()) -> Attempt:
     try:
         with tempfile.TemporaryDirectory(prefix="loop-harness-") as workdir:
             try:
+                env = dict(os.environ)
+                existing = env.get("PYTHONPATH", "")
+                env["PYTHONPATH"] = (
+                    _REPO_ROOT + (os.pathsep + existing if existing else "")
+                )
                 proc = subprocess.run(
                     task.command,
                     cwd=workdir,
                     capture_output=True,
                     text=True,
                     timeout=task.timeout_seconds,
+                    env=env,
                 )
                 return Attempt(
                     **base,

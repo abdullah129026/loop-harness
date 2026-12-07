@@ -1,0 +1,47 @@
+name: PatchPilot task
+
+# One task attempt on a fresh runner, dispatched by the harness through
+# the Actions API (workflow_dispatch). The job clones the issue's repo at
+# its base commit, installs it, and runs the reproduction inside Docker
+# (network off for the repro itself); the image is pulled fresh every run.
+# The artifact carries result.json + repro.log back to the harness, which
+# scores the attempt from those, not from the job conclusion: a step that
+# fails before the check runs must never look like a failed reproduction.
+# The upload runs even when the check step fails, so a non-reproduction
+# still leaves its evidence behind.
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "PatchPilot task id, e.g. pyflakes-744"
+        required: true
+        type: string
+      run_id:
+        description: "Harness run id this attempt belongs to"
+        required: true
+        type: string
+      attempt_no:
+        description: "Attempt number within the task"
+        required: true
+        type: string
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the reproduction check
+        run: |
+          python -m loop_harness.patchpilot_check \
+            --task "${{ inputs.task_id }}" --out repro-result
+      - name: Upload repro artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-${{ inputs.run_id }}-${{ inputs.task_id }}-${{ inputs.attempt_no }}
+          path: repro-result/
+          if-no-files-found: error

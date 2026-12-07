@@ -38,6 +38,7 @@ def test_resolve_config_canonical_experiments():
         "experiment": 1, "governor": False, "memory": False,
         "feedback_loop": False, "model": None, "max_attempts_per_task": 1,
         "max_tokens_per_task": None, "max_time_s_per_task": None,
+        "executor": "local",
     }
     exp2 = resolve_config({"experiment": 2})
     assert exp2["governor"] is False and exp2["memory"] is True
@@ -272,3 +273,11 @@ def test_console_accepts_budget_keys_and_rejects_bad_ones():
                 {"max_time_s_per_task": 0}):
         with pytest.raises(ValueError):
             validate_config(bad)
+
+
+def test_executor_validated():
+    from loop_harness.governor import resolve_config
+    assert resolve_config({})["executor"] == "local"
+    assert resolve_config({"executor": "actions"})["executor"] == "actions"
+    with pytest.raises(ValueError, match="executor"):
+        resolve_config({"executor": "ec2"})

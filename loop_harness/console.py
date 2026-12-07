@@ -52,6 +52,7 @@ CONFIG_SPEC = {
     "max_attempts_per_task": ("int", 1, 10),
     "max_tokens_per_task": ("int_or_none", 1, None),
     "max_time_s_per_task": ("int_or_none", 1, None),
+    "executor": ("enum", ("local", "actions"), None),
 }
 
 
@@ -67,6 +68,9 @@ def validate_config(raw: object) -> dict:
         if kind == "bool":
             if not isinstance(value, bool):
                 raise ValueError(f"config {key!r} must be true or false")
+        elif kind == "enum":
+            if value not in low:
+                raise ValueError(f"config {key!r} must be one of {list(low)}")
         elif kind == "int":
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ValueError(f"config {key!r} must be an integer")

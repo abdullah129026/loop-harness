@@ -6,6 +6,11 @@ reproduction tasks plug into this same interface on Day 6.
 
 A task set, once used in a published run, never changes. New tasks mean a
 new set version.
+
+`meta` carries task-type-specific data the generic runner never interprets:
+PatchPilot tasks (Day 6) keep the issue, the base/fix commits, the expected
+error signature, and the reproduction snippet there. The evaluator reads it
+only for those tasks.
 """
 
 from __future__ import annotations
@@ -22,13 +27,18 @@ class Task:
     """One measurable task.
 
     `command` is argv, run in a fresh empty temp dir. The task passes when
-    the command exits 0 (the mechanical check lives in the evaluator module).
+    the command exits 0 (the mechanical check lives in the evaluator module),
+    unless `meta` carries an `error_signature`: then the evaluator also
+    requires that signature in the attempt output (a PatchPilot task passes
+    only when the bug actually reproduces). `meta` is task-type data only;
+    the runner never acts on it beyond handing it to the evaluator.
     """
 
     id: str
     description: str
     command: list[str]
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
+    meta: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -83,5 +93,10 @@ def load_task_set(path: str | Path) -> TaskSet:
             raise ValueError(
                 f"task set {path}: task {task_id!r} needs a positive int 'timeout_seconds'"
             )
-        tasks.append(Task(task_id, description, command, timeout))
+        meta = item.get("meta", {})
+        if not isinstance(meta, dict):
+            raise ValueError(
+                f"task set {path}: task {task_id!r} 'meta' must be an object"
+            )
+        tasks.append(Task(task_id, description, command, timeout, meta))
     return TaskSet(version=version, tasks=tasks)

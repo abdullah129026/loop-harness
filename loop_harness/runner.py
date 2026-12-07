@@ -22,7 +22,8 @@ import sys
 from pathlib import Path
 
 from . import actor
-from .evaluator import evaluate
+from .actions import ActionsClient, ActionsError
+from .evaluator import evaluate, evaluate_repro
 from .governor import (
     DEFAULT_CONFIG,
     Governor,
@@ -37,17 +38,30 @@ from .tasks import TaskSet, load_task_set
 
 
 def run_experiment(task_set: TaskSet, config: dict | None = None,
-                   runs_dir: str | Path = "runs", run_id: str | None = None
+                   runs_dir: str | Path = "runs", run_id: str | None = None,
+                   actions_client: ActionsClient | None = None
                    ) -> tuple[str, list[ResultRow]]:
     """Run every task, retrying failed ones while the config's loop allows it.
 
     Returns (run_id, rows). `run_id` is normally generated; the console
     passes one in so it can register the run as active before the thread
-    starts.
+    starts. `actions_client` is injectable for tests; when the executor is
+    "actions" and none is given, one is built from the environment token.
+    With executor "actions", every task must carry PatchPilot reproduction
+    metadata; a plain command task under that executor is an error, never
+    a silent local run.
     """
     config = resolve_config(config)
     run_id = run_id or new_run_id()
     governor = Governor(config)
+    if config["executor"] == "actions":
+        for task in task_set.tasks:
+            if "error_signature" not in task.meta:
+                raise ValueError(
+                    f"executor 'actions' cannot run task {task.id!r}: "
+                    "no PatchPilot reproduction metadata"
+                )
+        actions_client = actions_client or ActionsClient.from_env()
     memory = MemoryStore(run_dir(runs_dir, run_id) / "memory.jsonl")
     rows: list[ResultRow] = []
     decisions: list[TaskDecision] = []
@@ -58,8 +72,19 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         budget_reason: str | None = None
         for attempt_no in range(1, config["max_attempts_per_task"] + 1):
             view = governor.release_view(memory, task.id, attempt_no)
-            att = actor.attempt(task, attempt_no=attempt_no, memory_view=view)
-            verdict = evaluate(att)
+            if config["executor"] == "actions":
+                try:
+                    att = actions_client.execute_task(
+                        task, run_id, attempt_no, memory_view=view)
+                except ActionsError as exc:
+                    print(f"error: {exc}", file=sys.stderr)
+                    raise
+            else:
+                att = actor.attempt(task, attempt_no=attempt_no, memory_view=view)
+            if "error_signature" in task.meta:
+                verdict = evaluate_repro(att, task.meta["error_signature"])
+            else:
+                verdict = evaluate(att)
             entry = memory.append(
                 run_id=run_id,
                 task_id=task.id,

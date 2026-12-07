@@ -1,0 +1,225 @@
+{
+  "version": "patchpilot-v1",
+  "tasks": [
+    {
+      "id": "pyflakes-744",
+      "description": "Reproduce PyCQA/pyflakes#744: AttributeError: 'Name' object has no attribute '_pyflakes_parent' (fix PR #745)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-744"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 744,
+        "base_commit": "2c64ae48e2b1984a16cf25d215c9f9d21146426d",
+        "fix_commit": "e0d7a6be89591f913beb740af348df8b7723e7a4",
+        "fix_pr": 745,
+        "error_signature": "AttributeError: 'Name' object has no attribute '_pyflakes_parent'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('print *= -1\\n', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-764",
+      "description": "Reproduce PyCQA/pyflakes#764: TypeError: 'bool' object is not subscriptable (fix PR #765)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-764"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 764,
+        "base_commit": "e9324649874a7124a08c3826d4cf78a4dc3aa32c",
+        "fix_commit": "e19886e583637a7e2eec428cc036094b9630f2d0",
+        "fix_pr": 765,
+        "error_signature": "TypeError: 'bool' object is not subscriptable",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('x: int\\nx.__dict__\\ndef f(): x = 1\\n', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-834",
+      "description": "Reproduce PyCQA/pyflakes#834: AttributeError: 'ClassScope' object has no attribute 'indirect_assignments' (fix PR #836)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-834"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 834,
+        "base_commit": "2441e9cc3caf1976938596c26ec4890c99c244d7",
+        "fix_commit": "9228d609b3fc827216ae64533108ca35de3322fb",
+        "fix_pr": 836,
+        "error_signature": "AttributeError: 'ClassScope' object has no attribute 'indirect_assignments'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('g = 0\\nclass C:\\n    global g\\n    g = 1\\n', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyupgrade-194",
+      "description": "Reproduce asottile/pyupgrade#194: ValueError: Single '{' encountered in format string (fix PR #195)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-194"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 194,
+        "base_commit": "776d3fd38005862a891ce7a8e9c77fbfaadcca4c",
+        "fix_commit": "e93f2a7f685011c0926c6918cbd8e7fc1e9ca293",
+        "fix_pr": 195,
+        "error_signature": "ValueError: Single '{' encountered in format string",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t194.py', 'w').write(\"'{}'.format(a)\\n\")\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t194.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-400:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-437",
+      "description": "Reproduce asottile/pyupgrade#437: KeyError: (3, 11) (fix PR #438)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-437"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 437,
+        "base_commit": "4f1369bf114fd60cbe155e29a79fdd715e1e8f3e",
+        "fix_commit": "e02eaaff97f02df8f097fc498f1efaff175b2d5b",
+        "fix_pr": 438,
+        "error_signature": "KeyError: (3, 11)",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t437.py', 'w').write('from typing import Text\\n\\nx = 1\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py311-plus', '/tmp/t437.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-400:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "packaging-638",
+      "description": "Reproduce pypa/packaging#638: TypeError: expected string or bytes-like object (fix PR #650)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "packaging-638"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "pypa",
+        "repo": "packaging",
+        "number": 638,
+        "base_commit": "30554f503a5368aabf6ee571bd9cdf29d5f00c12",
+        "fix_commit": "5c70ed4f983c4b27e67c34fe67266e1514484bf0",
+        "fix_pr": 650,
+        "error_signature": "TypeError: expected string or bytes-like object",
+        "repro_code": "from packaging.markers import Marker\nprint(Marker('extra == \"opt-feature\"').evaluate({\"extra\": None}))\n"
+      }
+    },
+    {
+      "id": "humanize-17",
+      "description": "Reproduce python-humanize/humanize#17: TypeError: can't subtract offset-naive and offset-aware datetimes (fix PR #100)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "humanize-17"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "python-humanize",
+        "repo": "humanize",
+        "number": 17,
+        "base_commit": "bdc5cb6c2ec58b526d5d59dcf7235f820602c71e",
+        "fix_commit": "75abba2bcff904d6438c91a92bf1b50c6e243d12",
+        "fix_pr": 100,
+        "error_signature": "TypeError: can't subtract offset-naive and offset-aware datetimes",
+        "repro_code": "from datetime import datetime, timezone\nfrom humanize import naturaltime\nprint(naturaltime(datetime.now(timezone.utc)))\n"
+      }
+    },
+    {
+      "id": "humanize-57",
+      "description": "Reproduce python-humanize/humanize#57: ValueError: math domain error (fix PR #47)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "humanize-57"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "python-humanize",
+        "repo": "humanize",
+        "number": 57,
+        "base_commit": "dab62bfbc9ac4cd9e5d558b38723d31d453c37da",
+        "fix_commit": "14fc392cf49936fee06edd41863b1372ffc29d95",
+        "fix_pr": 47,
+        "error_signature": "ValueError: math domain error",
+        "repro_code": "import humanize\nprint(humanize.metric(0))\n"
+      }
+    },
+    {
+      "id": "humanize-62",
+      "description": "Reproduce python-humanize/humanize#62: ValueError: cannot convert float NaN to integer (fix PR #63)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "humanize-62"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "python-humanize",
+        "repo": "humanize",
+        "number": 62,
+        "base_commit": "d906c7d4efea0b9baee5043fc4aad9aaef13cf2b",
+        "fix_commit": "ba534325327fbe39af2d7516254958bd722c846b",
+        "fix_pr": 63,
+        "error_signature": "ValueError: cannot convert float NaN to integer",
+        "repro_code": "import math\nimport humanize\nprint(humanize.metric(math.nan))\n"
+      }
+    },
+    {
+      "id": "humanize-122",
+      "description": "Reproduce python-humanize/humanize#122: TypeError: can't subtract offset-naive and offset-aware datetimes (fix PR #123)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "humanize-122"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "python-humanize",
+        "repo": "humanize",
+        "number": 122,
+        "base_commit": "6d474edd9997fb39d176238ac31864e59a28b9c3",
+        "fix_commit": "7abebbadf1011eca40ccc597de298b66bb3619a5",
+        "fix_pr": 123,
+        "error_signature": "TypeError: can't subtract offset-naive and offset-aware datetimes",
+        "repro_code": "import humanize\nfrom datetime import datetime, timezone, timedelta\nnow = datetime.now(timezone.utc)\npast = now - timedelta(minutes=5)\nprint(humanize.naturaltime(past, when=now))\n"
+      }
+    }
+  ]
+}

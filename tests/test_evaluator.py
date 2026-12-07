@@ -80,3 +80,41 @@ def test_verdict_serializes_for_results_log():
         "judged": False,
     }
     assert isinstance(Verdict(**data), Verdict)
+
+
+# -- evaluate_repro (Day 6: PatchPilot reproduction checks) ---------------
+
+from loop_harness.evaluator import evaluate_repro
+
+SIG = "ValueError: math domain error"
+
+
+def test_repro_pass_needs_signature_in_output():
+    attempt = Attempt("t", 1, 1, "", "Traceback\nValueError: math domain error\n", 0.5)
+    verdict = evaluate_repro(attempt, SIG)
+    assert verdict.passed is True
+    assert verdict.failure_signature is None
+    assert "reproduced" in verdict.evidence
+
+
+def test_repro_clean_exit_without_signature_is_not_a_pass():
+    # A fixed repo exits 0 but shows no error: never a pass.
+    attempt = Attempt("t", 1, 0, "ok\n", "", 0.5)
+    verdict = evaluate_repro(attempt, SIG)
+    assert verdict.passed is False
+    assert verdict.failure_signature == "exit_0:repro-not-observed"
+
+
+def test_repro_other_failure_without_signature():
+    attempt = Attempt("t", 1, 1, "", "KeyError: 'x'\n", 0.5)
+    verdict = evaluate_repro(attempt, SIG)
+    assert verdict.passed is False
+    assert verdict.failure_signature == "exit_1:repro-not-observed"
+    assert "not observed" in verdict.evidence
+
+
+def test_repro_timeout_and_not_started():
+    verdict = evaluate_repro(Attempt("t", 1, None, "", "", 9.0, timed_out=True), SIG)
+    assert verdict.failure_signature == "timeout"
+    verdict = evaluate_repro(Attempt("t", 1, None, "", "could not start", 0.1), SIG)
+    assert verdict.failure_signature == "not_started"

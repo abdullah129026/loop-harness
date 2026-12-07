@@ -1,0 +1,259 @@
+"""GitHub Actions execution backend: run a PatchPilot task on a fresh
+Actions runner instead of this machine.
+
+The runner dispatches the `patchpilot-task` workflow (workflow_dispatch),
+polls the run to completion, and downloads the repro artifact back into
+the run record. No interactive sessions to manage, unlike the EC2 pattern
+where the box had to be started, reached, and stopped by hand. Images
+are pulled fresh on every run by the job itself.
+
+Auth is a token from the environment (`LOOP_HARNESS_GITHUB_TOKEN`, else
+`GITHUB_TOKEN`), passed only as an Authorization header and never logged;
+when it is missing the error names the variable, never a value. The
+transport is injectable so tests can stub the API without a network.
+Stdlib only, no new dependencies.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from .actor import Attempt
+from .patchpilot import MAX_LOG_CHARS
+
+API_BASE = "https://api.github.com"
+DEFAULT_REPO = "abdullah129026/loop-harness"
+DEFAULT_WORKFLOW = "patchpilot-task.yml"
+DEFAULT_REF = "main"
+POLL_INTERVAL_S = 15
+POLL_TIMEOUT_S = 1800
+
+
+class ActionsError(ValueError):
+    """The Actions backend failed (auth, dispatch, poll, artifact)."""
+
+
+def _truncate_log(log: str) -> str:
+    if len(log) <= MAX_LOG_CHARS:
+        return log
+    head = MAX_LOG_CHARS // 5
+    return log[:head] + "\n[log truncated]\n" + log[-(MAX_LOG_CHARS - head):]
+
+
+def artifact_name(run_id: str, task_id: str, attempt_no: int) -> str:
+    """Artifact name; the workflow uploads under exactly this name."""
+    return f"repro-{run_id}-{task_id}-{attempt_no}"
+
+
+def _default_transport(token: str):
+    """urllib transport: (method, url, payload) -> (status, body, headers)."""
+    def transport(method: str, url: str, payload: dict | None):
+        data = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(url, data=data, method=method)
+        req.add_header("Accept", "application/vnd.github+json")
+        req.add_header("X-GitHub-Api-Version", "2022-11-28")
+        req.add_header("User-Agent", "loop-harness-actions")
+        req.add_header("Authorization", f"Bearer {token}")
+        if data:
+            req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req) as resp:
+                return resp.status, resp.read(), resp.headers
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read(), exc.headers
+    return transport
+
+
+@dataclass
+class ActionsClient:
+    """Minimal client for the workflow_dispatch/poll/artifact flow."""
+
+    token: str
+    repo: str = DEFAULT_REPO
+    workflow: str = DEFAULT_WORKFLOW
+    ref: str = DEFAULT_REF
+    transport: Any = None
+
+    def __post_init__(self):
+        if not self.token:
+            raise ActionsError(
+                "GitHub Actions needs a token: set LOOP_HARNESS_GITHUB_TOKEN "
+                "(or GITHUB_TOKEN)"
+            )
+        if self.transport is None:
+            self.transport = _default_transport(self.token)
+
+    @classmethod
+    def from_env(cls, env: dict | None = None) -> "ActionsClient":
+        """Build from the environment. Names the variable when it is missing."""
+        env = os.environ if env is None else env
+        token = env.get("LOOP_HARNESS_GITHUB_TOKEN") or env.get("GITHUB_TOKEN")
+        if not token:
+            raise ActionsError(
+                "GitHub Actions needs a token: set LOOP_HARNESS_GITHUB_TOKEN "
+                "(or GITHUB_TOKEN)"
+            )
+        return cls(token=token,
+                   repo=env.get("LOOP_HARNESS_REPO", DEFAULT_REPO))
+
+    # -- low level --------------------------------------------------------
+    def _api(self, method: str, path: str, payload: dict | None = None) -> dict:
+        status, body, _headers = self.transport(method, API_BASE + path, payload)
+        try:
+            parsed = json.loads(body or b"{}")
+        except json.JSONDecodeError:
+            parsed = {}
+        if status >= 400:
+            message = parsed.get("message", f"HTTP {status}") if isinstance(parsed, dict) else f"HTTP {status}"
+            raise ActionsError(f"GitHub API {method} {path} failed: {status}: {message}")
+        if not isinstance(parsed, dict):
+            raise ActionsError(f"GitHub API {method} {path} returned unexpected JSON")
+        return parsed
+
+    def _api_bytes(self, path: str) -> bytes:
+        status, body, _headers = self.transport("GET", API_BASE + path, None)
+        if status >= 400:
+            try:
+                message = json.loads(body or b"{}").get("message", f"HTTP {status}")
+            except json.JSONDecodeError:
+                message = f"HTTP {status}"
+            raise ActionsError(f"GitHub API GET {path} failed: {status}: {message}")
+        return body
+
+    # -- the flow ---------------------------------------------------------
+    def dispatch(self, task_id: str, run_id: str, attempt_no: int) -> None:
+        """Dispatch the workflow for one task attempt. 204 means accepted."""
+        status, body, _headers = self.transport(
+            "POST",
+            API_BASE + f"/repos/{self.repo}/actions/workflows/{self.workflow}/dispatches",
+            {"ref": self.ref, "inputs": {
+                "task_id": task_id,
+                "run_id": run_id,
+                "attempt_no": str(attempt_no),
+            }},
+        )
+        if status != 204:
+            try:
+                message = json.loads(body or b"{}").get("message", f"HTTP {status}")
+            except json.JSONDecodeError:
+                message = f"HTTP {status}"
+            raise ActionsError(
+                f"workflow dispatch failed: {status}: {message} "
+                f"(workflow {self.workflow} on {self.ref})"
+            )
+
+    def find_run(self, since: datetime) -> dict:
+        """Newest workflow_dispatch run of this workflow created after `since`."""
+        data = self._api(
+            "GET",
+            f"/repos/{self.repo}/actions/workflows/{self.workflow}/runs?per_page=20",
+        )
+        runs = [r for r in data.get("workflow_runs", [])
+                if r.get("event") == "workflow_dispatch"
+                and r.get("created_at", "") >= since.strftime("%Y-%m-%dT%H:%M:%SZ")]
+        if not runs:
+            raise ActionsError(
+                f"no {self.workflow} run appeared after dispatch; "
+                "check the workflow exists on the dispatched ref"
+            )
+        return max(runs, key=lambda r: r.get("created_at", ""))
+
+    def wait(self, run_id: int, poll_interval_s: int = POLL_INTERVAL_S,
+             timeout_s: int = POLL_TIMEOUT_S) -> dict:
+        """Poll one workflow run until completed; returns the run record."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            run = self._api("GET", f"/repos/{self.repo}/actions/runs/{run_id}")
+            if run.get("status") == "completed":
+                return run
+            if time.monotonic() >= deadline:
+                raise ActionsError(
+                    f"workflow run {run_id} did not complete within {timeout_s}s"
+                )
+            time.sleep(poll_interval_s)
+
+    def download_artifact(self, run_id: int, name: str, dest_dir: str | Path) -> Path:
+        """Download and unzip one artifact into dest_dir. Returns the dir."""
+        data = self._api("GET", f"/repos/{self.repo}/actions/runs/{run_id}/artifacts")
+        artifact = next(
+            (a for a in data.get("artifacts", []) if a.get("name") == name), None)
+        if artifact is None:
+            raise ActionsError(
+                f"artifact {name!r} not found on workflow run {run_id}")
+        blob = self._api_bytes(
+            f"/repos/{self.repo}/actions/artifacts/{artifact['id']}/zip")
+        dest = Path(dest_dir)
+        dest.mkdir(parents=True, exist_ok=True)
+        tmp_zip = dest / "_artifact.zip"
+        tmp_zip.write_bytes(blob)
+        try:
+            with zipfile.ZipFile(tmp_zip) as zf:
+                zf.extractall(dest)
+        finally:
+            tmp_zip.unlink(missing_ok=True)
+        return dest
+
+    def execute_task(self, task, run_id: str, attempt_no: int,
+                     memory_view=(), poll_interval_s: int = POLL_INTERVAL_S,
+                     timeout_s: int = POLL_TIMEOUT_S) -> Attempt:
+        """Dispatch one attempt on Actions and return it as an Attempt.
+
+        The attempt passes exactly when the downloaded result.json says
+        the bug reproduced; the evaluator re-checks the signature in the
+        log, so a bad artifact can never fake a pass.
+        """
+        started = time.monotonic()
+        since = datetime.now(timezone.utc)
+        self.dispatch(task.id, run_id, attempt_no)
+        run = self.find_run(since)
+        finished = self.wait(run["id"], poll_interval_s, timeout_s)
+        name = artifact_name(run_id, task.id, attempt_no)
+        with TemporaryDirectory(prefix="loop-harness-actions-") as tmp:
+            artifact_dir = self.download_artifact(run["id"], name, tmp)
+            result_file = artifact_dir / "result.json"
+            log_file = artifact_dir / "repro.log"
+            if not result_file.exists():
+                raise ActionsError(
+                    f"artifact {name!r} has no result.json; "
+                    "the workflow step may have failed before the check ran")
+            result = json.loads(result_file.read_text())
+            log = log_file.read_text() if log_file.exists() else ""
+        reproduced = bool(result.get("reproduced"))
+        view = list(memory_view)
+        if attempt_no == 1 or not view:
+            statement = (f"attempt {attempt_no}: dispatched GitHub Actions run "
+                         f"{run['id']} for {task.id}")
+        else:
+            last = view[-1]
+            statement = (
+                f"attempt {attempt_no}: retry after "
+                f"{last.failure_signature or 'no failure recorded'}; "
+                f"dispatched GitHub Actions run {run['id']} for {task.id}"
+            )
+        created = finished.get("created_at") or ""
+        updated = finished.get("updated_at") or ""
+        try:
+            wall = (datetime.fromisoformat(updated.replace("Z", "+00:00"))
+                    - datetime.fromisoformat(created.replace("Z", "+00:00"))).total_seconds()
+        except ValueError:
+            wall = time.monotonic() - started
+        return Attempt(
+            task_id=task.id,
+            attempt_no=attempt_no,
+            exit_code=0 if reproduced else 1,
+            stdout=_truncate_log(log),
+            stderr="",
+            wall_time_s=max(wall, 0.0),
+            statement=statement,
+            memory_seen=len(view),
+        )

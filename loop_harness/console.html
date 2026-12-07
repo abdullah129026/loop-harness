@@ -58,6 +58,12 @@ whatever run you pick. Nothing here leaves this machine.</p>
     <label>Max time per task, seconds (blank = no cap)
       <input type="number" id="max-time" min="1" placeholder="no cap">
     </label>
+    <label>Executor
+      <select id="executor">
+        <option value="local">local — run on this machine</option>
+        <option value="actions">actions — fresh GitHub Actions runner per attempt</option>
+      </select>
+    </label>
   </fieldset>
   <button type="submit">Launch run</button>
   <span id="launch-msg" class="note"></span>
@@ -148,7 +154,7 @@ function renderCompare(runs) {
   for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
                    "Stop rule", "Promotions",
                    "Experiment", "Governor", "Memory", "Feedback", "Model",
-                   "Max attempts"]) {
+                   "Max attempts", "Executor"]) {
     head.appendChild(el("th", h));
   }
   table.appendChild(head);
@@ -169,6 +175,7 @@ function renderCompare(runs) {
     row.appendChild(cell(cfg.feedback_loop));
     row.appendChild(cell(cfg.model));
     row.appendChild(cell(cfg.max_attempts_per_task));
+    row.appendChild(cell(cfg.executor));
     table.appendChild(row);
   }
   host.appendChild(table);
@@ -285,6 +292,7 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
     max_attempts_per_task: Number(document.getElementById("max-attempts").value),
     max_tokens_per_task: maxTokens ? Number(maxTokens) : null,
     max_time_s_per_task: maxTime ? Number(maxTime) : null,
+    executor: document.getElementById("executor").value,
   };
   try {
     const run = await api("/api/runs", {

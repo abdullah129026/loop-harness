@@ -94,6 +94,38 @@ set version.
 `task_sets/trivial-v1.json` is the Day 1 smoke set: one passing task, one
 failing task, proving the pipeline end to end.
 
+`task_sets/patchpilot-v1.json` is the Day 6 benchmark set: the 10 curated
+PatchPilot issues (pyflakes 744/764/834, pyupgrade 194/437, packaging 638,
+humanize 17/57/62/122), each with the base commit, the fix commit, the
+expected error signature, and the verified reproduction snippet in
+`meta`. It is frozen: once used in a published run it never changes.
+A task passes only when the recorded error signature appears in the
+reproduction output (`evaluate_repro`); a clean exit without the
+signature is a fail, never a pass.
+
+## GitHub Actions executor
+
+PatchPilot tasks run on a fresh Actions runner per attempt, not on this
+machine: the harness dispatches `.github/workflows/patchpilot-task.yml`
+(workflow_dispatch), polls the run, and downloads the `repro-<run>-<task>-<attempt>`
+artifact (`result.json` + `repro.log`) back into the run record. The job
+clones the issue's repo at its base commit, installs it, and runs the
+repro inside Docker (network off for the repro itself, image pinned by
+digest and pulled fresh every run). The attempt is scored from the
+artifact, not from the job conclusion.
+
+```sh
+echo '{"executor": "actions"}' > /tmp/actions-config.json
+LOOP_HARNESS_GITHUB_TOKEN=<token> .venv/bin/python -m loop_harness.runner \
+  task_sets/patchpilot-v1.json --config /tmp/actions-config.json
+```
+
+The token needs repo + workflow-dispatch access to
+`abdullah129026/loop-harness`; it is read from the environment by name
+only and never logged. Without it the runner refuses to start an Actions
+run. The console form has the same executor switch. `executor: local`
+(the default) runs task commands on this machine as before.
+
 ## Experiments
 
 Day 5: the governor switch works, and the experiment number now sets the

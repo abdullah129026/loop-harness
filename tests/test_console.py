@@ -177,3 +177,11 @@ def test_console_refuses_non_loopback_host(tmp_path):
         make_server("0.0.0.0", 0, tmp_path / "runs", tmp_path / "task_sets")
     with pytest.raises(ValueError, match="loopback only"):
         check_host("192.168.1.1")
+
+
+def test_validate_config_executor():
+    assert validate_config({"executor": "actions"}) == {"executor": "actions"}
+    with pytest.raises(ValueError, match="executor"):
+        validate_config({"executor": "ec2"})
+    with pytest.raises(ValueError, match="executor"):
+        validate_config({"executor": 1})

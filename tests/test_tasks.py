@@ -58,3 +58,14 @@ def test_rejects_bad_command(tmp_path):
 def test_rejects_unreadable_file(tmp_path):
     with pytest.raises(ValueError):
         load_task_set(tmp_path / "missing.json")
+
+
+def test_meta_passthrough_and_validation(tmp_path):
+    data = valid_set()
+    data["tasks"][0]["meta"] = {"error_signature": "boom", "n": 1}
+    task_set = load_task_set(write_set(tmp_path, data))
+    assert task_set.tasks[0].meta == {"error_signature": "boom", "n": 1}
+    assert task_set.tasks[1].meta == {}
+    data["tasks"][0]["meta"] = "not-a-dict"
+    with pytest.raises(ValueError, match="meta"):
+        load_task_set(write_set(tmp_path, data))

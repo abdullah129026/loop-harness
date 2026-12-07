@@ -45,6 +45,9 @@ DEFAULT_CONFIG: dict = {
     "max_attempts_per_task": 1,
     "max_tokens_per_task": None,
     "max_time_s_per_task": None,
+    # Where attempts execute: "local" (subprocess on this machine) or
+    # "actions" (a fresh GitHub Actions runner per attempt, Day 6).
+    "executor": "local",
 }
 
 # Canonical switches per experiment (design doc section 6). Budgets are
@@ -70,6 +73,9 @@ def resolve_config(raw: dict | None = None) -> dict:
     experiment = raw.get("experiment", DEFAULT_CONFIG["experiment"])
     if experiment not in EXPERIMENTS:
         raise ValueError(f"unknown experiment {experiment!r}: expected 1-4")
+    executor = raw.get("executor", DEFAULT_CONFIG["executor"])
+    if executor not in ("local", "actions"):
+        raise ValueError(f"unknown executor {executor!r}: expected 'local' or 'actions'")
     config = {**DEFAULT_CONFIG, **EXPERIMENTS[experiment], **raw}
     return config
 
