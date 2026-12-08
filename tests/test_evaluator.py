@@ -118,3 +118,51 @@ def test_repro_timeout_and_not_started():
     assert verdict.failure_signature == "timeout"
     verdict = evaluate_repro(Attempt("t", 1, None, "", "could not start", 0.1), SIG)
     assert verdict.failure_signature == "not_started"
+
+
+# -- step-count blowup (Day 7, FreeHand 0.9) ---------------------------------
+
+POLL_LINE = "waiting for result...\n"
+
+
+def test_step_blowup_names_repeated_polling():
+    attempt = Attempt("t", 1, 1, POLL_LINE * 25, "", 30.0)
+    verdict = evaluate(attempt)
+    assert verdict.passed is False
+    assert verdict.failure_signature == "step_blowup:waiting for result..."
+    assert failure_signature(attempt) == "step_blowup:waiting for result..."
+
+
+def test_step_blowup_needs_the_threshold():
+    attempt = Attempt("t", 1, 1, POLL_LINE * 19, "", 30.0)
+    assert failure_signature(attempt) == "exit_1:waiting for result..."
+
+
+def test_step_blowup_ignores_traceback_frames():
+    # A RecursionError repeats the same frame lines hundreds of times;
+    # that is recursion, not a polling loop, and keeps its own signature.
+    frames = ("  File \"/x/f.py\", line 3, in f\n    return f()\n") * 25
+    stderr = "Traceback (most recent call last):\n" + frames + \
+        "RecursionError: maximum recursion depth exceeded\n"
+    attempt = Attempt("t", 1, 1, "", stderr, 0.5)
+    assert failure_signature(attempt) == \
+        "exit_1:recursionerror: maximum recursion depth exceeded"
+
+
+def test_step_blowup_on_timeout():
+    attempt = Attempt("t", 1, None, POLL_LINE * 40, "", 30.0, timed_out=True)
+    assert failure_signature(attempt) == "step_blowup:waiting for result..."
+
+
+def test_step_blowup_pass_is_still_a_pass():
+    # A passing attempt that happens to repeat a line is a pass.
+    verdict = evaluate(Attempt("t", 1, 0, POLL_LINE * 25, "", 0.5))
+    assert verdict.passed is True
+    assert verdict.failure_signature is None
+
+
+def test_repro_step_blowup_without_signature():
+    attempt = Attempt("t", 1, 1, POLL_LINE * 30, "", 30.0)
+    verdict = evaluate_repro(attempt, SIG)
+    assert verdict.passed is False
+    assert verdict.failure_signature == "step_blowup:waiting for result..."

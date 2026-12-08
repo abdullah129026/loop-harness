@@ -185,3 +185,12 @@ def test_validate_config_executor():
         validate_config({"executor": "ec2"})
     with pytest.raises(ValueError, match="executor"):
         validate_config({"executor": 1})
+
+
+def test_validate_config_actor_tier_and_meter():
+    assert validate_config({"actor_tier": "strong"}) == {"actor_tier": "strong"}
+    assert validate_config({"meter_visible": True}) == {"meter_visible": True}
+    with pytest.raises(ValueError, match="actor_tier"):
+        validate_config({"actor_tier": "frontier"})
+    with pytest.raises(ValueError, match="meter_visible"):
+        validate_config({"meter_visible": "yes"})

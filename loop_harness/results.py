@@ -35,6 +35,7 @@ class ResultRow:
     failure_signature: str | None = None
     evidence: str | None = None
     memory_seen: int = 0
+    meter_seen: bool = False
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 

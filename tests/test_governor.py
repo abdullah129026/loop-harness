@@ -36,7 +36,8 @@ def _trivial_set():
 def test_resolve_config_canonical_experiments():
     assert resolve_config({"experiment": 1}) == {
         "experiment": 1, "governor": False, "memory": False,
-        "feedback_loop": False, "model": None, "max_attempts_per_task": 1,
+        "feedback_loop": False, "model": None, "actor_tier": "cheap",
+        "meter_visible": False, "max_attempts_per_task": 1,
         "max_tokens_per_task": None, "max_time_s_per_task": None,
         "executor": "local",
     }
@@ -65,6 +66,54 @@ def test_resolve_config_rejects_unknown_experiment():
     with pytest.raises(ValueError, match="unknown experiment"):
         run_experiment(_trivial_set(), config={"experiment": 0},
                        runs_dir=Path("/tmp/nope-runs"))
+
+
+# -- actor tier and meter switch (Day 7, FreeHand 0.9) ----------------------
+
+def test_resolve_config_actor_tier_and_meter_defaults():
+    config = resolve_config({})
+    assert config["actor_tier"] == "cheap"
+    assert config["meter_visible"] is False
+    assert resolve_config({"actor_tier": "strong"})["actor_tier"] == "strong"
+    assert resolve_config({"meter_visible": True})["meter_visible"] is True
+
+
+def test_resolve_config_rejects_bad_tier_and_meter():
+    with pytest.raises(ValueError, match="actor_tier"):
+        resolve_config({"actor_tier": "frontier"})
+    with pytest.raises(ValueError, match="actor_tier"):
+        resolve_config({"actor_tier": 1})
+    with pytest.raises(ValueError, match="meter_visible"):
+        resolve_config({"meter_visible": "yes"})
+
+
+def test_meter_is_none_when_switch_off():
+    gov = Governor(resolve_config({"meter_visible": False}))
+    assert gov.meter([_entry(wall_time_s=1.5)]) is None
+
+
+def test_meter_reports_spend_so_far_and_remaining_budget():
+    gov = Governor(resolve_config({
+        "meter_visible": True, "max_tokens_per_task": 100,
+        "max_time_s_per_task": 10,
+    }))
+    entries = [_entry(attempt_no=1, tokens=30, wall_time_s=2.0),
+               _entry(attempt_no=2, tokens=25, wall_time_s=3.0)]
+    meter = gov.meter(entries)
+    assert meter["tokens_used"] == 55
+    assert meter["tokens_remaining"] == 45
+    assert meter["time_used_s"] == 5.0
+    assert meter["time_remaining_s"] == 5.0
+    assert meter["cost_used"] is None  # no model calls, no cost yet
+
+
+def test_meter_remaining_is_none_without_a_cap():
+    gov = Governor(resolve_config({"meter_visible": True}))
+    meter = gov.meter([_entry(tokens=10, wall_time_s=1.0)])
+    assert meter["tokens_used"] == 10
+    assert meter["tokens_remaining"] is None
+    assert meter["time_remaining_s"] is None
+    assert meter["cost_used"] is None
 
 
 # -- stop rule ---------------------------------------------------------------

@@ -17,12 +17,19 @@ the last error line are kept).
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from .actor import Attempt
 
 MAX_EVIDENCE_CHARS = 1000
 MAX_SIGNATURE_CHARS = 200
+
+# Step-count blowup (Day 7, FreeHand 0.9): one line repeating this often
+# in a single attempt's output is a polling loop, not a varied failure.
+# Twenty is a heuristic: a real traceback never repeats one non-frame
+# line twenty times, a polling loop repeats its line hundreds of times.
+STEP_BLOWUP_REPEAT_THRESHOLD = 20
 
 # Volatile bits stripped from a signature so the same failure fingerprints
 # the same way on every run.
@@ -70,16 +77,62 @@ def normalize_signature_line(line: str) -> str:
     return line[:MAX_SIGNATURE_CHARS]
 
 
+def _strip_tracebacks(text: str) -> list[str]:
+    """Drop traceback blocks from output lines before counting repeats.
+
+    A RecursionError repeats the same frame lines hundreds of times; that
+    is recursion, not polling, and must keep its own exit-code signature.
+    A traceback block runs from its header to the first non-indented line
+    after the frames (the exception line, which is kept: it occurs once).
+    """
+    kept: list[str] = []
+    in_traceback = False
+    for line in text.splitlines():
+        if line.startswith("Traceback (most recent call last):"):
+            in_traceback = True
+            continue
+        if in_traceback:
+            if line.startswith((" ", "\t")):
+                continue
+            in_traceback = False
+        kept.append(line)
+    return kept
+
+
+def step_blowup_signature(stdout: str, stderr: str) -> str | None:
+    """`step_blowup:<line>` when one line repeats past the threshold.
+
+    The FreeHand polling shape (0.9): many steps, no state change toward
+    the goal, named in the verdict record instead of hiding inside a cost
+    number. Traceback frames are stripped first, so a RecursionError is
+    not misread as a polling loop. None when no line repeats that often.
+    """
+    lines = [
+        normalize_signature_line(line)
+        for line in _strip_tracebacks(stdout + "\n" + stderr)
+    ]
+    lines = [line for line in lines if line]
+    if not lines:
+        return None
+    line, count = Counter(lines).most_common(1)[0]
+    if count >= STEP_BLOWUP_REPEAT_THRESHOLD:
+        return f"step_blowup:{line}"
+    return None
+
+
 def failure_signature(attempt: Attempt) -> str | None:
     """Fingerprint of how an attempt failed. None when it passed."""
     if attempt.timed_out:
-        return "timeout"
+        return step_blowup_signature(attempt.stdout, attempt.stderr) or "timeout"
     if attempt.exit_code is None:
         return "not_started"
     if attempt.exit_code == 0:
         return None
     line = normalize_signature_line(_last_error_line(attempt))
-    return f"exit_{attempt.exit_code}:{line or 'no-output'}"
+    return (
+        step_blowup_signature(attempt.stdout, attempt.stderr)
+        or f"exit_{attempt.exit_code}:{line or 'no-output'}"
+    )
 
 
 def _evidence_tail(text: str) -> str:
@@ -147,6 +200,9 @@ def evaluate_repro(attempt: Attempt, error_signature: str) -> Verdict:
     )
     return Verdict(
         passed=False,
-        failure_signature=f"exit_{attempt.exit_code}:repro-not-observed",
+        failure_signature=(
+            step_blowup_signature(attempt.stdout, attempt.stderr)
+            or f"exit_{attempt.exit_code}:repro-not-observed"
+        ),
         evidence=evidence,
     )

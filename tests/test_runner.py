@@ -105,3 +105,33 @@ def test_unknown_executor_rejected(tmp_path):
     with _pytest.raises(ValueError, match="executor"):
         run_experiment(task_set, config={"executor": "ec2"},
                        runs_dir=tmp_path / "runs")
+
+
+# -- meter switch (Day 7, FreeHand 0.9) --------------------------------------
+
+def test_meter_visible_reaches_the_actor_and_is_recorded(tmp_path):
+    task_set = load_task_set(Path(__file__).parent.parent / "task_sets" / "trivial-v1.json")
+    run_id, rows = run_experiment(task_set, config={"meter_visible": True},
+                                  runs_dir=tmp_path / "runs")
+    assert all(r.meter_seen is True for r in rows)
+    assert all(r.config["meter_visible"] is True for r in rows)
+    persisted = read_results(tmp_path / "runs", run_id)
+    assert all(row["meter_seen"] is True for row in persisted)
+    # The meter reading is in the actor's own statement, in memory.jsonl.
+    memory = [json.loads(line) for line in
+              (tmp_path / "runs" / run_id / "memory.jsonl").read_text().splitlines()]
+    assert memory and all("meter tokens" in entry["tried"] for entry in memory)
+
+
+def test_meter_off_by_default(tmp_path):
+    task_set = load_task_set(Path(__file__).parent.parent / "task_sets" / "trivial-v1.json")
+    _, rows = run_experiment(task_set, runs_dir=tmp_path / "runs")
+    assert rows[0].config["meter_visible"] is False
+    assert all(r.meter_seen is False for r in rows)
+
+
+def test_actor_tier_is_recorded_on_every_row(tmp_path):
+    task_set = load_task_set(Path(__file__).parent.parent / "task_sets" / "trivial-v1.json")
+    _, rows = run_experiment(task_set, config={"actor_tier": "strong"},
+                             runs_dir=tmp_path / "runs")
+    assert all(r.config["actor_tier"] == "strong" for r in rows)

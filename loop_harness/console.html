@@ -49,6 +49,13 @@ whatever run you pick. Nothing here leaves this machine.</p>
     <label>Model (blank = default)
       <input type="text" id="model" placeholder="e.g. cheap-default">
     </label>
+    <label>Actor tier
+      <select id="actor-tier">
+        <option value="cheap">cheap — default actor</option>
+        <option value="strong">strong — config-switch model</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="meter-visible"> Show the actor its meter (tokens, time, cost used and budget left)</label>
     <label>Max attempts per task
       <input type="number" id="max-attempts" value="1" min="1" max="10">
     </label>
@@ -154,7 +161,7 @@ function renderCompare(runs) {
   for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
                    "Stop rule", "Promotions",
                    "Experiment", "Governor", "Memory", "Feedback", "Model",
-                   "Max attempts", "Executor"]) {
+                   "Tier", "Meter", "Max attempts", "Executor"]) {
     head.appendChild(el("th", h));
   }
   table.appendChild(head);
@@ -174,6 +181,8 @@ function renderCompare(runs) {
     row.appendChild(cell(cfg.memory));
     row.appendChild(cell(cfg.feedback_loop));
     row.appendChild(cell(cfg.model));
+    row.appendChild(cell(cfg.actor_tier));
+    row.appendChild(cell(cfg.meter_visible));
     row.appendChild(cell(cfg.max_attempts_per_task));
     row.appendChild(cell(cfg.executor));
     table.appendChild(row);
@@ -289,6 +298,8 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
     memory: document.getElementById("memory").checked,
     feedback_loop: document.getElementById("feedback-loop").checked,
     model: model || null,
+    actor_tier: document.getElementById("actor-tier").value,
+    meter_visible: document.getElementById("meter-visible").checked,
     max_attempts_per_task: Number(document.getElementById("max-attempts").value),
     max_tokens_per_task: maxTokens ? Number(maxTokens) : null,
     max_time_s_per_task: maxTime ? Number(maxTime) : null,

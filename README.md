@@ -14,15 +14,23 @@ Five parts plus a test console:
 1. **Actor** (`loop_harness/actor.py`) — attempts one task, gets one attempt.
    Day 1 placeholder executes the task's declared command directly. Day 4:
    it receives the governor-released memory view of earlier attempts and
-   records what it was given. The real LLM actor lands with the governor
-   work (Day 5).
+   records what it was given. The placeholder is still the actor: no build
+   day so far schedules a model-calling LLM actor, so the loop plumbing is
+   real but the attempts do not change their minds. Day 7: it can be shown
+   the meter (tokens, time, cost used so far and the remaining per-task
+   budget) when the `meter_visible` switch is on, and records whether it
+   was shown (`meter_seen` on every result row).
 2. **Evaluator** (`loop_harness/evaluator.py`) — scores an attempt against
    the task's own reality: exit code 0 passes, anything else fails, with a
    verdict record (pass/fail, evidence, failure signature). The signature is
    a normalized fingerprint of how it failed, temp-dir paths and hex
    addresses stripped so the same failure fingerprints identically across
    runs, and the exit code plus last error line kept so different failures
-   stay distinct. Mechanical only so far; judged scores, when they exist,
+   stay distinct. One more signature exists for the FreeHand shape (Day 7):
+   `step_blowup:<line>` when a single attempt's output repeats one line
+   twenty or more times, a polling loop with no state change toward the
+   goal; traceback frames are stripped first so a RecursionError is not
+   misread as a loop. Mechanical only so far; judged scores, when they exist,
    will be flagged as judged, never mixed in silently.
 3. **Memory** (`loop_harness/memory.py`) — append-only attempt log, hash
    chained so edits and deletions are detected on read; frozen entries, no
@@ -141,6 +149,20 @@ when you pick an experiment.
 - Experiment 3: governed loop (same as 2, governor on).
 - Experiment 4: governed loop with attempt memory off.
 
+Day 7 (FreeHand amendments, 0.9): every experiment runs on both actor
+tiers (`actor_tier`: `cheap`, the default, and `strong`, the config-switch
+model), and the results are reported per tier, never as one blended number.
+The tier is a config label until a model-calling actor exists; `model`
+stays null on both tiers meanwhile. The `meter_visible` switch, default
+off, shows the actor its spend so far and remaining per-task budget; the
+console shows the switch state on every run record in the compare table.
+Budgets are per task, checked after whole attempts, never per step, so
+nothing in the governor can induce a polling loop.
+
+The Day 7 results are in `results/experiments-1-4-day7.md`: the full
+8-run matrix (experiments 1-4 on both tiers), verified against the raw
+run logs by hand.
+
 ## Rules that never bend
 
 - The loop under test can never touch the benchmark, the evaluator, or its
@@ -156,4 +178,6 @@ when you pick an experiment.
 7 build days, one per daily run. Day 1: scaffold, task interface, runner
 skeleton, results logging, trivial task set. Day 2: evaluator. Day 3: test
 console. Day 4: memory. Day 5: governor. Day 6: PatchPilot benchmark set
-v1 wired to GitHub Actions. Day 7: experiments 1-4 on task set v1.
+v1 wired to GitHub Actions. Day 7: experiments 1-4 on task set v1, both
+actor tiers, with the meter switch and the step-blowup signature;
+results summary in `results/experiments-1-4-day7.md`.

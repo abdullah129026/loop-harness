@@ -42,6 +42,16 @@ DEFAULT_CONFIG: dict = {
     "memory": False,
     "feedback_loop": False,
     "model": None,
+    # Actor tier (Day 7, FreeHand 0.9): every experiment runs on both
+    # tiers, cheap default and the stronger config-switch model, and the
+    # value is reported per tier, never blended. The tier is a config
+    # label until a model-calling actor exists; `model` stays the name
+    # of the model itself and is null while the actor is a placeholder.
+    "actor_tier": "cheap",
+    # Actor-visible meter (Day 7, FreeHand 0.9): when on, the actor's
+    # context carries its spend so far and the remaining budget. Default
+    # off, so the Day 7 experiments stay clean as the control.
+    "meter_visible": False,
     "max_attempts_per_task": 1,
     "max_tokens_per_task": None,
     "max_time_s_per_task": None,
@@ -76,6 +86,12 @@ def resolve_config(raw: dict | None = None) -> dict:
     executor = raw.get("executor", DEFAULT_CONFIG["executor"])
     if executor not in ("local", "actions"):
         raise ValueError(f"unknown executor {executor!r}: expected 'local' or 'actions'")
+    actor_tier = raw.get("actor_tier", DEFAULT_CONFIG["actor_tier"])
+    if actor_tier not in ("cheap", "strong"):
+        raise ValueError(f"unknown actor_tier {actor_tier!r}: expected 'cheap' or 'strong'")
+    meter_visible = raw.get("meter_visible", DEFAULT_CONFIG["meter_visible"])
+    if not isinstance(meter_visible, bool):
+        raise ValueError(f"meter_visible must be true or false, got {meter_visible!r}")
     config = {**DEFAULT_CONFIG, **EXPERIMENTS[experiment], **raw}
     return config
 
@@ -148,6 +164,40 @@ class Governor:
         if not self.config.get("memory", False):
             return []
         return _release_view(store, task_id, attempt_no)
+
+    def meter(self, entries: list[MemoryEntry]) -> dict | None:
+        """The actor-visible meter (Day 7, FreeHand 0.9): this task's spend
+        so far against its per-task budget. None when meter_visible is off.
+
+        Budgets here are per task, checked after whole attempts, never per
+        step, so the meter can never induce the polling shape the
+        step-blowup signature names: there is no per-step cap to work
+        around. Remaining values are None when the budget is uncapped or
+        the spend so far is unknown (no token counts yet, no model calls).
+        """
+        if not self.config.get("meter_visible", False):
+            return None
+        token_counts = [e.tokens for e in entries if e.tokens is not None]
+        tokens_used = sum(token_counts) if token_counts else None
+        cost_counts = [e.cost_estimated for e in entries if e.cost_estimated is not None]
+        cost_used = round(sum(cost_counts), 6) if cost_counts else None
+        time_used = round(sum(e.wall_time_s for e in entries), 3)
+        max_tokens = self.config.get("max_tokens_per_task")
+        tokens_remaining = (
+            max_tokens - tokens_used
+            if max_tokens is not None and tokens_used is not None else None
+        )
+        max_time = self.config.get("max_time_s_per_task")
+        time_remaining = (
+            round(max_time - time_used, 3) if max_time is not None else None
+        )
+        return {
+            "tokens_used": tokens_used,
+            "time_used_s": time_used,
+            "cost_used": cost_used,
+            "tokens_remaining": tokens_remaining,
+            "time_remaining_s": time_remaining,
+        }
 
     def check(self, entries: list[MemoryEntry]) -> LoopDecision:
         """Decide after a failed attempt, from this task's entries so far.

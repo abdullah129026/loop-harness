@@ -36,7 +36,9 @@ class Attempt:
     `statement` is the actor's own short account of what it did and why;
     on a retry it names the failure it is responding to. `memory_seen` is
     how many released memory entries the actor was given for this attempt:
-    the receipt that proves the view actually reached it.
+    the receipt that proves the view actually reached it. `meter_seen` is
+    the same receipt for the actor-visible meter (Day 7): True only when
+    the meter was actually shown to this attempt.
     """
 
     task_id: str
@@ -50,36 +52,58 @@ class Attempt:
     cost_estimated: float | None = None
     statement: str = ""
     memory_seen: int = 0
+    meter_seen: bool = False
 
 
-def _statement(task: Task, attempt_no: int, memory_view) -> str:
-    command = " ".join(task.command)
-    if attempt_no == 1 or not memory_view:
-        return f"attempt {attempt_no}: ran {command}"
-    last = memory_view[-1]
+def _meter_fragment(meter: dict) -> str:
+    """One short line of the meter: spend so far against the per-task budget."""
+    def _n(value):
+        return "—" if value is None else str(value)
+    remaining_time = meter["time_remaining_s"]
     return (
-        f"attempt {attempt_no}: retry after {last.failure_signature or 'no failure recorded'}; "
-        f"ran {command}"
+        f"meter tokens {_n(meter['tokens_used'])}/{_n(meter['tokens_remaining'])}, "
+        f"time {meter['time_used_s']:.1f}s/"
+        f"{_n(remaining_time) if remaining_time is None else f'{remaining_time:.1f}s'}, "
+        f"cost {_n(meter['cost_used'])}"
     )
 
 
-def attempt(task: Task, attempt_no: int = 1, memory_view=()) -> Attempt:
+def _statement(task: Task, attempt_no: int, memory_view, meter=None) -> str:
+    command = " ".join(task.command)
+    if attempt_no == 1 or not memory_view:
+        text = f"attempt {attempt_no}: ran {command}"
+    else:
+        last = memory_view[-1]
+        text = (
+            f"attempt {attempt_no}: retry after {last.failure_signature or 'no failure recorded'}; "
+            f"ran {command}"
+        )
+    if meter is not None:
+        text += f"; {_meter_fragment(meter)}"
+    return text
+
+
+def attempt(task: Task, attempt_no: int = 1, memory_view=(),
+            meter: dict | None = None) -> Attempt:
     """Run the task's command once in a fresh empty dir. No network, no secrets.
 
     `memory_view` is the governor-released view of earlier attempts on this
     task (Day 4: a list of MemoryEntry). The placeholder still runs the same
     command: with no LLM yet there is nothing to change its mind, but the
     view is received, counted, and recorded, so the loop plumbing is real
-    and the Day 5 actor can act on it.
+    and the Day 5 actor can act on it. `meter` (Day 7) is the governor's
+    spend-so-far reading for this task, shown only when the meter_visible
+    switch is on; the attempt records whether it was shown.
     """
     started = time.monotonic()
     view = list(memory_view)
-    statement = _statement(task, attempt_no, view)
+    statement = _statement(task, attempt_no, view, meter)
     base = dict(
         task_id=task.id,
         attempt_no=attempt_no,
         statement=statement,
         memory_seen=len(view),
+        meter_seen=meter is not None,
     )
     try:
         with tempfile.TemporaryDirectory(prefix="loop-harness-") as workdir:

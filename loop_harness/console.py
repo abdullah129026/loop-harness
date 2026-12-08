@@ -49,6 +49,8 @@ CONFIG_SPEC = {
     "memory": ("bool", None, None),
     "feedback_loop": ("bool", None, None),
     "model": ("str_or_none", None, None),
+    "actor_tier": ("enum", ("cheap", "strong"), None),
+    "meter_visible": ("bool", None, None),
     "max_attempts_per_task": ("int", 1, 10),
     "max_tokens_per_task": ("int_or_none", 1, None),
     "max_time_s_per_task": ("int_or_none", 1, None),

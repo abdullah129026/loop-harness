@@ -72,6 +72,11 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         budget_reason: str | None = None
         for attempt_no in range(1, config["max_attempts_per_task"] + 1):
             view = governor.release_view(memory, task.id, attempt_no)
+            # The meter is built from this task's entries so far, only
+            # when the switch is on; the Actions executor has no actor
+            # context to show it to, so its attempts record meter_seen
+            # False and the switch state is still on the row's config.
+            meter = governor.meter(task_entries)
             if config["executor"] == "actions":
                 try:
                     att = actions_client.execute_task(
@@ -80,7 +85,8 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                     print(f"error: {exc}", file=sys.stderr)
                     raise
             else:
-                att = actor.attempt(task, attempt_no=attempt_no, memory_view=view)
+                att = actor.attempt(task, attempt_no=attempt_no, memory_view=view,
+                                    meter=meter)
             if "error_signature" in task.meta:
                 verdict = evaluate_repro(att, task.meta["error_signature"])
             else:
@@ -114,6 +120,7 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                 failure_signature=verdict.failure_signature,
                 evidence=verdict.evidence,
                 memory_seen=att.memory_seen,
+                meter_seen=att.meter_seen,
             )
             append_result(runs_dir, run_id, row)
             rows.append(row)
