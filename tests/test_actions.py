@@ -119,7 +119,63 @@ def test_find_run_none_after_dispatch_is_an_error():
     from datetime import datetime, timezone
     client = make_client()
     with pytest.raises(ActionsError, match="no .* run appeared"):
-        client.find_run(datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc))
+        client.find_run(datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc),
+                        timeout_s=0)
+
+
+def test_find_run_retries_until_the_run_appears(monkeypatch):
+    """GitHub can take seconds to list a run it just created; find_run
+    waits instead of failing the dispatch (Day 7: this killed the first
+    matrix run on its tenth task)."""
+    from datetime import datetime, timezone
+    transport = FakeTransport()
+    transport.runs_list = [
+        {"id": 9, "event": "workflow_dispatch", "created_at": "2026-12-07T10:01:00Z"},
+    ]
+    calls = {"n": 0}
+    orig = transport
+
+    def listing(method, url, payload):
+        if url.endswith("/runs?per_page=20"):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return 200, json.dumps({"workflow_runs": []}).encode(), {}
+        return orig(method, url, payload)
+
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    client = make_client(listing)
+    run = client.find_run(datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc),
+                          timeout_s=60)
+    assert run["id"] == 9
+    assert calls["n"] == 2
+
+
+def test_find_run_tolerates_clock_skew():
+    """GitHub's clock runs ~2s behind this machine's; a run stamped just
+    before `since` is still the dispatch's own run."""
+    from datetime import datetime, timezone
+    transport = FakeTransport()
+    transport.runs_list = [
+        {"id": 5, "event": "workflow_dispatch", "created_at": "2026-12-07T09:59:00Z"},
+    ]
+    client = make_client(transport)
+    run = client.find_run(datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc))
+    assert run["id"] == 5
+
+
+def test_find_run_skips_runs_already_consumed():
+    """The skew margin looks back past `since`, so runs this client already
+    found are tracked and never returned twice."""
+    from datetime import datetime, timezone
+    transport = FakeTransport()
+    transport.runs_list = [
+        {"id": 8, "event": "workflow_dispatch", "created_at": "2026-12-07T10:01:00Z"},
+        {"id": 7, "event": "workflow_dispatch", "created_at": "2026-12-07T10:00:30Z"},
+    ]
+    client = make_client(transport)
+    since = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+    assert client.find_run(since)["id"] == 8
+    assert client.find_run(since)["id"] == 7
 
 
 def test_wait_polls_until_completed(monkeypatch):

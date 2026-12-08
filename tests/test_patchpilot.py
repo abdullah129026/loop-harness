@@ -84,6 +84,20 @@ def test_set_loads_ten_tasks_matching_fixture_file():
         assert task.timeout_seconds == 900
 
 
+def test_pyupgrade_194_repro_matches_fixture_prose():
+    """Regression: the Day 6 transcription wrote '{}' (a valid format
+    string pyupgrade rewrites cleanly) where the fixture prose says a
+    file containing '{'.format(a) (a lone brace, which raises the recorded
+    ValueError). Day 7's first matrix run caught it: the task failed with
+    repro-not-observed while the other nine reproduced. The lone brace
+    was verified live against the base commit before this fix."""
+    task_set = load_patchpilot_set(SET_PATH)
+    task = next(t for t in task_set.tasks if t.id == "pyupgrade-194")
+    entry = PatchPilotTask.from_task(task)
+    assert "'{'.format(a)" in entry.repro_code
+    assert "'{}'.format(a)" not in entry.repro_code
+
+
 def test_set_rejects_wrong_version_or_count(tmp_path):
     data = json.loads(SET_PATH.read_text())
     data["version"] = "patchpilot-v2"

@@ -86,7 +86,7 @@
         "fix_commit": "e93f2a7f685011c0926c6918cbd8e7fc1e9ca293",
         "fix_pr": 195,
         "error_signature": "ValueError: Single '{' encountered in format string",
-        "repro_code": "import subprocess, sys\nopen('/tmp/t194.py', 'w').write(\"'{}'.format(a)\\n\")\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t194.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-400:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+        "repro_code": "import subprocess, sys\nopen('/tmp/t194.py', 'w').write(\"'{'.format(a)\\n\")\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t194.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-400:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
       }
     },
     {

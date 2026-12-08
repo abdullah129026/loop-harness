@@ -37,6 +37,16 @@ DEFAULT_WORKFLOW = "patchpilot-task.yml"
 DEFAULT_REF = "main"
 POLL_INTERVAL_S = 15
 POLL_TIMEOUT_S = 1800
+# find_run robustness (Day 7 repair): GitHub's clock runs behind this
+# machine's (measured ~2s on 2026-12-08), so a run dispatched just now can
+# be stamped slightly before the `since` taken before the dispatch, and
+# the list endpoint can lag the dispatch by seconds. The margin covers
+# the skew; the retry covers the lag. The margin is wider than the gap
+# between sequential dispatches (~37s), so runs already consumed are
+# tracked in _seen_run_ids and never re-found.
+FIND_RUN_SKEW_MARGIN_S = 120
+FIND_RUN_TIMEOUT_S = 60
+FIND_RUN_POLL_INTERVAL_S = 5
 
 
 class ActionsError(ValueError):
@@ -92,6 +102,10 @@ class ActionsClient:
             )
         if self.transport is None:
             self.transport = _default_transport(self.token)
+        # Workflow run ids already consumed by find_run: never re-found,
+        # so the skew margin below cannot mistake an earlier attempt's
+        # run for the one just dispatched.
+        self._seen_run_ids: set[int] = set()
 
     @classmethod
     def from_env(cls, env: dict | None = None) -> "ActionsClient":
@@ -152,21 +166,42 @@ class ActionsClient:
                 f"(workflow {self.workflow} on {self.ref})"
             )
 
-    def find_run(self, since: datetime) -> dict:
-        """Newest workflow_dispatch run of this workflow created after `since`."""
-        data = self._api(
-            "GET",
-            f"/repos/{self.repo}/actions/workflows/{self.workflow}/runs?per_page=20",
-        )
-        runs = [r for r in data.get("workflow_runs", [])
-                if r.get("event") == "workflow_dispatch"
-                and r.get("created_at", "") >= since.strftime("%Y-%m-%dT%H:%M:%SZ")]
-        if not runs:
-            raise ActionsError(
-                f"no {self.workflow} run appeared after dispatch; "
-                "check the workflow exists on the dispatched ref"
+    def find_run(self, since: datetime,
+                 poll_interval_s: int = FIND_RUN_POLL_INTERVAL_S,
+                 timeout_s: int = FIND_RUN_TIMEOUT_S) -> dict:
+        """Newest workflow_dispatch run of this workflow, not already consumed.
+
+        Retries the list until the run appears: GitHub can take seconds to
+        list a run it just created, and its clock can stamp the run slightly
+        before `since` (measured ~2s behind this machine), so the search
+        looks back past `since` by the skew margin. Runs this client already
+        consumed are excluded, so the margin can never re-find an earlier
+        attempt's run. Raises after `timeout_s` with no candidate.
+        """
+        from datetime import timedelta
+
+        earliest = since - timedelta(seconds=FIND_RUN_SKEW_MARGIN_S)
+        earliest_s = earliest.strftime("%Y-%m-%dT%H:%M:%SZ")
+        deadline = time.monotonic() + timeout_s
+        while True:
+            data = self._api(
+                "GET",
+                f"/repos/{self.repo}/actions/workflows/{self.workflow}/runs?per_page=20",
             )
-        return max(runs, key=lambda r: r.get("created_at", ""))
+            runs = [r for r in data.get("workflow_runs", [])
+                    if r.get("event") == "workflow_dispatch"
+                    and r.get("created_at", "") >= earliest_s
+                    and r.get("id") not in self._seen_run_ids]
+            if runs:
+                run = max(runs, key=lambda r: r.get("created_at", ""))
+                self._seen_run_ids.add(run["id"])
+                return run
+            if time.monotonic() >= deadline:
+                raise ActionsError(
+                    f"no {self.workflow} run appeared after dispatch; "
+                    "check the workflow exists on the dispatched ref"
+                )
+            time.sleep(poll_interval_s)
 
     def wait(self, run_id: int, poll_interval_s: int = POLL_INTERVAL_S,
              timeout_s: int = POLL_TIMEOUT_S) -> dict:
