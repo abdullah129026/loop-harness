@@ -65,6 +65,31 @@ Five parts plus a test console:
    compare runs side by side. It renders whatever is in `runs/`; it never
    generates per-run pages.
 
+Phase 2, the rule evolution layer (master build prompt 0.8), adds three
+more parts, built one per day after the Day 7 results landed:
+
+7. **Rulebook** (`loop_harness/rulebook.py`) — append-only, hash-chained
+   store of the rules the loop may learn, persisting across runs
+   (`rulebook.jsonl`, created on the first proposal). Every rule is an
+   immutable entry: id, text, provenance (the failure and evidence behind
+   it), status (`proposed`, `probation`, `active`, `rejected`,
+   `superseded`), and the referee verdict that moved it. A rule change is
+   a new entry superseding the old one, never an edit; `supersede`
+   closes one rule and opens its replacement with the lineage linked
+   across rule ids. Shipped Day 8. The rule-proposing judge (Day 9) and
+   the third referee (Day 10) write through it; the governor (Day 11)
+   remains the promotion authority.
+8. **Priority ladder** (`loop_harness/ladder.py`, `ladder.jsonl`) — the
+   settled value order as versioned data, the lookup the referee applies
+   when two rules collide. A version is a set of settled "above" pairs;
+   the lookup answers "above", "below", or nothing when the ladder does
+   not cover the pair, and an uncovered collision escalates to the human.
+   Version 1 is the three pairs he settled on 2026-11-21: correctness of
+   measurement above speed, safety above convenience, health and safety
+   above money and property. A new version needs his signature. The
+   ladder holds only what he settled: it does not guess the order of
+   pairs he never ranked. Shipped Day 8.
+
 ## Running it
 
 ```sh
@@ -181,3 +206,8 @@ console. Day 4: memory. Day 5: governor. Day 6: PatchPilot benchmark set
 v1 wired to GitHub Actions. Day 7: experiments 1-4 on task set v1, both
 actor tiers, with the meter switch and the step-blowup signature;
 results summary in `results/experiments-1-4-day7.md`.
+
+Phase 2 (Days 8-13, master build prompt 0.8): the rule evolution layer.
+Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge.
+Day 10: third referee. Day 11: probation replay and console switches.
+Day 12: experiments 5-7. Day 13: Phase 2 results summary.
