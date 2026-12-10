@@ -89,6 +89,17 @@ more parts, built one per day after the Day 7 results landed:
    above money and property. A new version needs his signature. The
    ladder holds only what he settled: it does not guess the order of
    pairs he never ranked. Shipped Day 8.
+9. **Rule-proposing judge** (`loop_harness/judge.py`) — reads recorded
+   verdicts out of `runs/*/results.jsonl`, groups failures by signature,
+   and proposes one rule per signature no live rule covers, with the
+   failure, the evidence, the rule text (a mechanical template: fetch a
+   new fact before retrying the same attempt, or confirm a judged verdict
+   before it changes anything), and the cases it would have changed.
+   It proposes only: the only write is `Rulebook.propose`, so new rules
+   wait in status `proposed` for the referee. Re-running it over the
+   same logs proposes nothing twice. Shipped Day 9; the first run over
+   the recorded logs proposed two rules, `rule-exit-1-no-output`
+   (14 cases) and `rule-exit-1-repro-not-observed` (1 case).
 
 ## Running it
 
@@ -208,6 +219,7 @@ actor tiers, with the meter switch and the step-blowup signature;
 results summary in `results/experiments-1-4-day7.md`.
 
 Phase 2 (Days 8-13, master build prompt 0.8): the rule evolution layer.
-Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge.
+Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge
+(two real proposals from the recorded logs, both waiting on the referee).
 Day 10: third referee. Day 11: probation replay and console switches.
 Day 12: experiments 5-7. Day 13: Phase 2 results summary.
