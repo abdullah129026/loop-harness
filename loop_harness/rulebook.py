@@ -44,7 +44,14 @@ TERMINAL_STATUSES = ("rejected", "superseded")
 
 _RULE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
-_PROVENANCE_KEYS = {"failure_signature", "evidence", "source"}
+_PROVENANCE_KEYS = {"failure_signature", "evidence", "source", "claim"}
+
+# A structured claim (Day 10) lets the referee check conflicts mechanically:
+# the condition the rule applies in, the action it prescribes, whether it
+# prescribes doing it (1) or not doing it (-1), the ladder value it serves,
+# and the situation it covers. Optional: judge proposals scope themselves by
+# failure signature instead, and the referee derives their claim.
+_CLAIM_KEYS = {"condition", "action", "polarity", "value", "situation"}
 
 
 @dataclass(frozen=True)
@@ -143,6 +150,19 @@ def _validate_provenance(provenance: dict) -> None:
     source = provenance.get("source")
     if source is not None and not isinstance(source, str):
         raise ValueError("provenance 'source' must be a string or null")
+    claim = provenance.get("claim")
+    if claim is not None:
+        if not isinstance(claim, dict):
+            raise ValueError("provenance 'claim' must be a dict or null")
+        unknown_claim = set(claim) - _CLAIM_KEYS
+        if unknown_claim:
+            raise ValueError(f"claim has unknown keys: {sorted(unknown_claim)}")
+        for key in ("condition", "action", "value", "situation"):
+            value = claim.get(key)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"claim '{key}' must be a non-empty string or null")
+        if claim.get("polarity") not in (None, 1, -1):
+            raise ValueError("claim 'polarity' must be 1, -1 or null")
 
 
 class Rulebook:

@@ -221,5 +221,5 @@ results summary in `results/experiments-1-4-day7.md`.
 Phase 2 (Days 8-13, master build prompt 0.8): the rule evolution layer.
 Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge
 (two real proposals from the recorded logs, both waiting on the referee).
-Day 10: third referee. Day 11: probation replay and console switches.
+Day 10: third referee (both Day 9 proposals cleared to probation; no active rules to conflict with). Day 11: probation replay and console switches.
 Day 12: experiments 5-7. Day 13: Phase 2 results summary.
