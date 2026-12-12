@@ -56,6 +56,8 @@ whatever run you pick. Nothing here leaves this machine.</p>
       </select>
     </label>
     <label><input type="checkbox" id="meter-visible"> Show the actor its meter (tokens, time, cost used and budget left)</label>
+    <label><input type="checkbox" id="rule-learning"> Rule learning on (judge proposes rules from recorded failures)</label>
+    <label><input type="checkbox" id="referee"> Third referee on (proposals judged against the active rulebook before probation)</label>
     <label>Max attempts per task
       <input type="number" id="max-attempts" value="1" min="1" max="10">
     </label>
@@ -86,6 +88,15 @@ the config recorded with the run is exactly what was sent.</p>
 <button id="refresh-runs" type="button">Refresh list</button>
 <span id="status"></span></p>
 <div id="run-detail"><p class="note">No run selected.</p></div>
+
+<h2>Rulebook</h2>
+<p class="note">The rule evolution layer from its append-only logs:
+proposals waiting on the referee, referee verdicts and safe passages,
+probation replay results, and the rules currently active. Read only;
+rules move through the judge, referee and probation commands, never
+from this page.</p>
+<button id="refresh-rulebook" type="button">Refresh rulebook</button>
+<div id="rulebook"><p class="note">Loading.</p></div>
 
 <h2>Compare runs</h2>
 <p class="note">Every run side by side: score and config. Judged scores are
@@ -161,7 +172,8 @@ function renderCompare(runs) {
   for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
                    "Stop rule", "Promotions",
                    "Experiment", "Governor", "Memory", "Feedback", "Model",
-                   "Tier", "Meter", "Max attempts", "Executor"]) {
+                   "Tier", "Meter", "Rule learning", "Referee",
+                   "Max attempts", "Executor"]) {
     head.appendChild(el("th", h));
   }
   table.appendChild(head);
@@ -183,6 +195,8 @@ function renderCompare(runs) {
     row.appendChild(cell(cfg.model));
     row.appendChild(cell(cfg.actor_tier));
     row.appendChild(cell(cfg.meter_visible));
+    row.appendChild(cell(cfg.rule_learning));
+    row.appendChild(cell(cfg.referee));
     row.appendChild(cell(cfg.max_attempts_per_task));
     row.appendChild(cell(cfg.executor));
     table.appendChild(row);
@@ -253,6 +267,8 @@ document.getElementById("experiment").addEventListener("change", (event) => {
   document.getElementById("memory").checked = preset.memory;
   document.getElementById("feedback-loop").checked = preset.feedback_loop;
   document.getElementById("max-attempts").value = preset.max_attempts;
+  document.getElementById("rule-learning").checked = false;
+  document.getElementById("referee").checked = false;
 });
 
 async function refreshDetail() {
@@ -300,6 +316,8 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
     model: model || null,
     actor_tier: document.getElementById("actor-tier").value,
     meter_visible: document.getElementById("meter-visible").checked,
+    rule_learning: document.getElementById("rule-learning").checked,
+    referee: document.getElementById("referee").checked,
     max_attempts_per_task: Number(document.getElementById("max-attempts").value),
     max_tokens_per_task: maxTokens ? Number(maxTokens) : null,
     max_time_s_per_task: maxTime ? Number(maxTime) : null,
@@ -326,11 +344,130 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
   }
 });
 
+
+function ruleTable(title, rules) {
+  const host = el("div");
+  host.appendChild(el("h3", title + " (" + rules.length + ")"));
+  if (!rules.length) {
+    host.appendChild(el("p", "None.", "note"));
+    return host;
+  }
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Rule", "Status", "Failure signature", "Text"]) {
+    head.appendChild(el("th", h));
+  }
+  table.appendChild(head);
+  for (const rule of rules) {
+    const row = el("tr");
+    row.appendChild(cell(rule.rule_id));
+    row.appendChild(cell(rule.status));
+    row.appendChild(cell(rule.provenance && rule.provenance.failure_signature));
+    row.appendChild(cell(rule.text));
+    table.appendChild(row);
+  }
+  host.appendChild(table);
+  return host;
+}
+
+function renderRulebook(view) {
+  const host = document.getElementById("rulebook");
+  host.replaceChildren();
+  host.appendChild(ruleTable("Proposals", view.proposals));
+  host.appendChild(ruleTable("On probation", view.probation_rules));
+  host.appendChild(ruleTable("Active rules", view.active_rules));
+
+  host.appendChild(el("h3", "Referee verdicts (" + view.verdicts.length + ")"));
+  if (!view.verdicts.length) {
+    host.appendChild(el("p", "None.", "note"));
+  } else {
+    const table = el("table");
+    const head = el("tr");
+    for (const h of ["Verdict", "Rule", "Outcome", "Judged", "Reasoning"]) {
+      head.appendChild(el("th", h));
+    }
+    table.appendChild(head);
+    for (const verdict of view.verdicts) {
+      const row = el("tr");
+      row.appendChild(cell(verdict.verdict_id));
+      row.appendChild(cell(verdict.rule_id));
+      row.appendChild(cell(verdict.verdict));
+      row.appendChild(cell(verdict.judged));
+      row.appendChild(cell(verdict.reasoning));
+      table.appendChild(row);
+    }
+    host.appendChild(table);
+  }
+
+  host.appendChild(el("h3", "Safe passages (" + view.safe_passages.length + ")"));
+  if (!view.safe_passages.length) {
+    host.appendChild(el("p", "None.", "note"));
+  } else {
+    const table = el("table");
+    const head = el("tr");
+    for (const h of ["Verdict", "Proposed rule", "Conflicting rule",
+                     "Situation", "Winner", "Passage"]) {
+      head.appendChild(el("th", h));
+    }
+    table.appendChild(head);
+    for (const passage of view.safe_passages) {
+      const row = el("tr");
+      row.appendChild(cell(passage.verdict_id));
+      row.appendChild(cell(passage.proposed_rule));
+      row.appendChild(cell(passage.conflicting_rule));
+      row.appendChild(cell(passage.situation));
+      row.appendChild(cell(passage.winner));
+      row.appendChild(cell(passage.text));
+      table.appendChild(row);
+    }
+    host.appendChild(table);
+  }
+
+  host.appendChild(el("h3", "Probation results ("
+    + view.probation_results.length + ")"));
+  if (!view.probation_results.length) {
+    host.appendChild(el("p", "None.", "note"));
+  } else {
+    const table = el("table");
+    const head = el("tr");
+    for (const h of ["Result", "Rule", "Outcome", "Caught",
+                     "Wrongly rejected", "Library cases", "Governor"]) {
+      head.appendChild(el("th", h));
+    }
+    table.appendChild(head);
+    for (const result of view.probation_results) {
+      const row = el("tr");
+      row.appendChild(cell(result.probation_id));
+      row.appendChild(cell(result.rule_id));
+      row.appendChild(cell(result.outcome));
+      row.appendChild(cell(result.caught));
+      row.appendChild(cell(result.wrongly_rejected_count));
+      row.appendChild(cell(result.library_cases));
+      row.appendChild(cell(result.promotion));
+      table.appendChild(row);
+    }
+    host.appendChild(table);
+  }
+}
+
+async function loadRulebook() {
+  try {
+    renderRulebook(await api("/api/rulebook"));
+  } catch (err) {
+    document.getElementById("rulebook").replaceChildren(
+      el("p", "Failed to load rulebook: " + err.message, "note"));
+  }
+}
+
+document.getElementById("refresh-rulebook").addEventListener(
+  "click", loadRulebook);
+
 loadTaskSets().catch((err) => {
   document.getElementById("task-set").replaceChildren(
     el("option", "failed to load task sets: " + err.message));
 });
 loadRunList().catch(() => {});
+loadRulebook();
 </script>
 </body>
 </html>

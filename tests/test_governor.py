@@ -37,7 +37,8 @@ def test_resolve_config_canonical_experiments():
     assert resolve_config({"experiment": 1}) == {
         "experiment": 1, "governor": False, "memory": False,
         "feedback_loop": False, "model": None, "actor_tier": "cheap",
-        "meter_visible": False, "max_attempts_per_task": 1,
+        "meter_visible": False, "rule_learning": False, "referee": False,
+        "max_attempts_per_task": 1,
         "max_tokens_per_task": None, "max_time_s_per_task": None,
         "executor": "local",
     }

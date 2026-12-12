@@ -62,8 +62,10 @@ class RuleEntry:
     the entry this entry replaces (same rule for a status move, the closed
     rule's last entry for a replacement's first entry). ``superseded_by``
     is set only on a rule's closing entry and names the rule that replaced
-    it. ``verdict`` is the referee verdict id that moved the rule to this
-    status, or None when no referee was involved.
+    it. ``verdict`` is the id of the record that moved the rule to this
+    status (a referee verdict id, or a probation result id when the
+    governor promoted or rejected it, Day 11), or None when no such
+    record was involved.
     """
 
     rule_id: str

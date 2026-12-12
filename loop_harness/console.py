@@ -7,6 +7,8 @@ Four jobs, nothing more:
    failure signatures, running token/time/cost totals.
 3. Read a finished run in full: every attempt entry with its evidence.
 4. Compare runs: the results table across configurations, side by side.
+5. Read the rulebook (Day 11): proposals, referee verdicts, safe
+   passages, probation results and active rules, from their logs.
 
 Runs are data in the logs (`runs/<run-id>/results.jsonl` + `summary.json`);
 the console renders whatever run is picked. No per-run generated pages,
@@ -32,7 +34,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .probation import ProbationStore
+from .referee import VerdictStore
 from .results import new_run_id, read_results, run_dir
+from .rulebook import Rulebook
 from .runner import run_experiment
 from .tasks import load_task_set
 
@@ -51,6 +56,8 @@ CONFIG_SPEC = {
     "model": ("str_or_none", None, None),
     "actor_tier": ("enum", ("cheap", "strong"), None),
     "meter_visible": ("bool", None, None),
+    "rule_learning": ("bool", None, None),
+    "referee": ("bool", None, None),
     "max_attempts_per_task": ("int", 1, 10),
     "max_tokens_per_task": ("int_or_none", 1, None),
     "max_time_s_per_task": ("int_or_none", 1, None),
@@ -159,8 +166,42 @@ def list_runs(runs_dir: str | Path, active: set[str]) -> list[dict]:
     return [run_overview(runs_dir, d.name, active) for d in dirs]
 
 
+def rulebook_view(rulebook_path: str | Path, verdicts_path: str | Path,
+                  probation_path: str | Path) -> dict:
+    """The rule evolution layer, read from its three append-only logs.
+
+    Proposals, probation rules and active rules are each rule's latest
+    entry grouped by status; verdicts and probation results are their
+    full records; safe passages are flattened out of the verdicts that
+    wrote them. Missing files read as empty, a broken hash chain raises
+    ValueError so the console reports it instead of rendering a lie.
+    """
+    latest: dict[str, object] = {}
+    for entry in Rulebook(rulebook_path).entries():
+        latest[entry.rule_id] = entry
+    rules = [e.to_dict() for e in latest.values()]
+    verdicts = [v.to_dict() for v in VerdictStore(verdicts_path).entries()]
+    passages = [
+        {**passage, "verdict_id": verdict["verdict_id"]}
+        for verdict in verdicts for passage in verdict["safe_passages"]
+    ]
+    return {
+        "rules": rules,
+        "proposals": [r for r in rules if r["status"] == "proposed"],
+        "probation_rules": [r for r in rules if r["status"] == "probation"],
+        "active_rules": [r for r in rules if r["status"] == "active"],
+        "verdicts": verdicts,
+        "safe_passages": passages,
+        "probation_results": [
+            r.to_dict() for r in ProbationStore(probation_path).entries()],
+    }
+
+
 def make_handler(runs_dir: Path, task_sets_dir: Path, active: set[str],
-                 active_lock: threading.Lock):
+                 active_lock: threading.Lock,
+                 rulebook_path: Path = Path("rulebook.jsonl"),
+                 verdicts_path: Path = Path("referee.jsonl"),
+                 probation_path: Path = Path("probation.jsonl")):
     """Build the request handler bound to these dirs and the active-run set."""
 
     class ConsoleHandler(BaseHTTPRequestHandler):
@@ -202,6 +243,14 @@ def make_handler(runs_dir: Path, task_sets_dir: Path, active: set[str],
             elif parsed.path == "/api/task-sets":
                 sets = discover_task_sets(task_sets_dir)
                 self._send_json(200, {"task_sets": list(sets.values())})
+            elif parsed.path == "/api/rulebook":
+                try:
+                    view = rulebook_view(rulebook_path, verdicts_path,
+                                         probation_path)
+                except (OSError, ValueError) as exc:
+                    self._send_error_json(500, f"rulebook unreadable: {exc}")
+                    return
+                self._send_json(200, view)
             elif parsed.path == "/api/runs":
                 self._send_json(200, {"runs": list_runs(runs_dir, active)})
             elif parsed.path.startswith("/api/runs/"):
@@ -281,11 +330,16 @@ def check_host(host: str) -> None:
 
 def make_server(host: str = "127.0.0.1", port: int = DEFAULT_PORT,
                 runs_dir: str | Path = "runs",
-                task_sets_dir: str | Path = "task_sets") -> ThreadingHTTPServer:
+                task_sets_dir: str | Path = "task_sets",
+                rulebook_path: str | Path = "rulebook.jsonl",
+                verdicts_path: str | Path = "referee.jsonl",
+                probation_path: str | Path = "probation.jsonl"
+                ) -> ThreadingHTTPServer:
     check_host(host)
     active: set[str] = set()
     handler = make_handler(Path(runs_dir), Path(task_sets_dir), active,
-                           threading.Lock())
+                           threading.Lock(), Path(rulebook_path),
+                           Path(verdicts_path), Path(probation_path))
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     return server
@@ -300,9 +354,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs-dir", default="runs", help="Where run output lives.")
     parser.add_argument("--task-sets-dir", default="task_sets",
                         help="Directory of task set JSON files.")
+    parser.add_argument("--rulebook", default="rulebook.jsonl",
+                        help="Rulebook log for the rulebook view.")
+    parser.add_argument("--verdicts", default="referee.jsonl",
+                        help="Referee verdict log for the rulebook view.")
+    parser.add_argument("--probation", default="probation.jsonl",
+                        help="Probation result log for the rulebook view.")
     args = parser.parse_args(argv)
     try:
-        server = make_server(args.host, args.port, args.runs_dir, args.task_sets_dir)
+        server = make_server(args.host, args.port, args.runs_dir,
+                             args.task_sets_dir, args.rulebook, args.verdicts,
+                             args.probation)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

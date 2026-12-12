@@ -100,6 +100,30 @@ more parts, built one per day after the Day 7 results landed:
    same logs proposes nothing twice. Shipped Day 9; the first run over
    the recorded logs proposed two rules, `rule-exit-1-no-output`
    (14 cases) and `rule-exit-1-repro-not-observed` (1 case).
+10. **Third referee** (`loop_harness/referee.py`) - judges one proposed
+   rule against the full active rulebook and the priority ladder, never
+   the daily attempts. Four verdicts: cleared to probation, a
+   ladder-resolved conflict with a safe passage written (both rules, the
+   situation, the winner), rejected with the conflicting rule named, or
+   escalated to the human (mandatory on same-priority collisions,
+   ladder-uncovered pairs, and anything touching safety). Mechanical
+   checks on structured claims run first; the semantic remainder goes to
+   a judged referee when one is configured and escalates when none is.
+   Every verdict is an append-only, hash-chained record in
+   `referee.jsonl`, written before the status move it causes. Shipped
+   Day 10; both Day 9 proposals cleared to probation (no active rules to
+   conflict with).
+11. **Probation replay** (`loop_harness/probation.py`) - a probation rule
+   is replayed against the past-case regression library (every scored
+   attempt in `runs/`, frozen for the replay by a hash over the exact
+   cases read) before it can activate. It must catch the failure it was
+   written for and must not reject previously passing work; the
+   tolerance for touched cases is zero and wrongly rejected good work is
+   reported as its own count. The governor promotes from the replay
+   numbers, not the label: pass to `active`, rejected good work to
+   `rejected`, no target case in the library stays on probation.
+   Results are append-only and hash-chained in `probation.jsonl`,
+   written before the promotion they cause. Shipped Day 11.
 
 ## Running it
 
@@ -120,9 +144,13 @@ governor decision per task (`governor.jsonl`), promotions if any
 ```
 
 Open http://127.0.0.1:8123/ in a browser. Pick a task set, set the
-experiment switches, launch, and watch the run live; finished runs can be
-read in full (every attempt with its evaluator evidence) and compared side
-by side in the results table. The console binds loopback only and validates
+experiment switches (including the Day 11 rule-learning and referee
+switches, recorded on every run), launch, and watch the run live;
+finished runs can be read in full (every attempt with its evaluator
+evidence) and compared side by side in the results table. The rulebook
+view shows proposals, referee verdicts, safe passages, probation results
+and active rules from their logs, read only. The console binds loopback
+only and validates
 every input at the boundary: task set names must be one of the discovered
 sets, config switches are type- and range-checked, run ids are validated
 before any path is touched.
@@ -198,6 +226,12 @@ nothing in the governor can induce a polling loop.
 The Day 7 results are in `results/experiments-1-4-day7.md`: the full
 8-run matrix (experiments 1-4 on both tiers), verified against the raw
 run logs by hand.
+
+Day 11 adds the `rule_learning` and `referee` switches to the config and
+the console form, recorded on every row. They get their canonical
+experiment shapes on Day 12 (experiments 5-7); until then the learning
+pipeline runs through its commands (`python -m loop_harness.judge`,
+`python -m loop_harness.referee`, `python -m loop_harness.probation`).
 
 ## Rules that never bend
 

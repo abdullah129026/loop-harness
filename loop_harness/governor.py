@@ -20,7 +20,10 @@ The governor sits outside the loop and owns, per the design doc (3.4):
   pass teaches nothing, and a failed or stopped task promotes nothing.
   The actor proposing changes to its own instructions or skills is a hook
   for the real LLM actor; the placeholder actor proposes nothing, so the
-  governor never has a proposal to dispose of yet.
+  governor never has a proposal to dispose of yet. Phase 2 (Day 11) adds
+  rule promotion: a probation rule becomes active only through the
+  governor, decided from its probation replay numbers
+  (``decide_rule_promotion``), never by the judge or the referee.
 
 The governor never touches the benchmark, the evaluator, or the scores.
 It reads memory entries and returns decisions; the runner writes the
@@ -52,6 +55,13 @@ DEFAULT_CONFIG: dict = {
     # context carries its spend so far and the remaining budget. Default
     # off, so the Day 7 experiments stay clean as the control.
     "meter_visible": False,
+    # Rule evolution switches (Day 11, Phase 2): rule learning feeds
+    # recorded failures to the judge, the referee switch decides whether
+    # proposals face the third referee before probation. Recorded on
+    # every row from Day 11; experiments 5-7 (Day 12) give them their
+    # canonical shapes and run them.
+    "rule_learning": False,
+    "referee": False,
     "max_attempts_per_task": 1,
     "max_tokens_per_task": None,
     "max_time_s_per_task": None,
@@ -92,6 +102,10 @@ def resolve_config(raw: dict | None = None) -> dict:
     meter_visible = raw.get("meter_visible", DEFAULT_CONFIG["meter_visible"])
     if not isinstance(meter_visible, bool):
         raise ValueError(f"meter_visible must be true or false, got {meter_visible!r}")
+    for switch in ("rule_learning", "referee"):
+        value = raw.get(switch, DEFAULT_CONFIG[switch])
+        if not isinstance(value, bool):
+            raise ValueError(f"{switch} must be true or false, got {value!r}")
     config = {**DEFAULT_CONFIG, **EXPERIMENTS[experiment], **raw}
     return config
 
@@ -250,6 +264,24 @@ class Governor:
                 f"{failed[-1].failure_signature}: {last.tried}"
             ),
         )
+
+    def decide_rule_promotion(self, probation: dict) -> str | None:
+        """Whether a probation rule becomes active, from its replay numbers.
+
+        Phase 2 (Day 11): the governor is the promotion authority for
+        learned rules, and it decides from the numbers, not the outcome
+        label, so a mislabeled replay cannot promote a rule. Wrongly
+        rejected good work rejects the rule (zero tolerance for touched
+        cases). A rule that caught its target failure and rejected
+        nothing promotes to active. Anything else, including a library
+        with no target case to catch, moves nothing: the rule stays in
+        probation until a replay can judge it.
+        """
+        if probation.get("wrongly_rejected_count", 0) > 0:
+            return "rejected"
+        if probation.get("caught", 0) >= 1:
+            return "active"
+        return None
 
 
 def append_decision(base: str | Path, run_id: str, decision: TaskDecision) -> Path:
