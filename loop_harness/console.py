@@ -49,7 +49,7 @@ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 # Config switches the form may set. Types and ranges are enforced on every
 # POST; unknown keys are rejected so a typo cannot silently pass.
 CONFIG_SPEC = {
-    "experiment": ("int", 1, 4),
+    "experiment": ("int", 1, 7),
     "governor": ("bool", None, None),
     "memory": ("bool", None, None),
     "feedback_loop": ("bool", None, None),
@@ -58,6 +58,7 @@ CONFIG_SPEC = {
     "meter_visible": ("bool", None, None),
     "rule_learning": ("bool", None, None),
     "referee": ("bool", None, None),
+    "judged_rule_learning": ("bool", None, None),
     "max_attempts_per_task": ("int", 1, 10),
     "max_tokens_per_task": ("int_or_none", 1, None),
     "max_time_s_per_task": ("int_or_none", 1, None),

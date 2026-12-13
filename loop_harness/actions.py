@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
+from urllib.parse import urlparse
 
 from .actor import Attempt
 from .patchpilot import MAX_LOG_CHARS
@@ -65,6 +66,24 @@ def artifact_name(run_id: str, task_id: str, attempt_no: int) -> str:
     return f"repro-{run_id}-{task_id}-{attempt_no}"
 
 
+class StripAuthOnCrossHostRedirect(urllib.request.HTTPRedirectHandler):
+    """Drop Authorization when a redirect leaves the original host.
+
+    Artifact downloads redirect from api.github.com to a signed Azure
+    blob URL; forwarding the GitHub Authorization header there makes
+    Azure reject the signed request (401 InvalidAuthenticationInfo,
+    hit live on Day 12 after 54 clean downloads). The signed URL needs
+    no auth header, and the token must never travel to a third host.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and \
+                urlparse(newurl).netloc != urlparse(req.full_url).netloc:
+            new.remove_header("Authorization")
+        return new
+
+
 def _default_transport(token: str):
     """urllib transport: (method, url, payload) -> (status, body, headers)."""
     def transport(method: str, url: str, payload: dict | None):
@@ -77,7 +96,9 @@ def _default_transport(token: str):
         if data:
             req.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(req) as resp:
+            opener = urllib.request.build_opener(
+                StripAuthOnCrossHostRedirect)
+            with opener.open(req) as resp:
                 return resp.status, resp.read(), resp.headers
         except urllib.error.HTTPError as exc:
             return exc.code, exc.read(), exc.headers

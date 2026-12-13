@@ -38,6 +38,7 @@ def test_resolve_config_canonical_experiments():
         "experiment": 1, "governor": False, "memory": False,
         "feedback_loop": False, "model": None, "actor_tier": "cheap",
         "meter_visible": False, "rule_learning": False, "referee": False,
+        "judged_rule_learning": False,
         "max_attempts_per_task": 1,
         "max_tokens_per_task": None, "max_time_s_per_task": None,
         "executor": "local",
@@ -63,7 +64,7 @@ def test_resolve_config_explicit_switch_wins_over_canonical():
 
 def test_resolve_config_rejects_unknown_experiment():
     with pytest.raises(ValueError, match="unknown experiment"):
-        resolve_config({"experiment": 5})
+        resolve_config({"experiment": 8})
     with pytest.raises(ValueError, match="unknown experiment"):
         run_experiment(_trivial_set(), config={"experiment": 0},
                        runs_dir=Path("/tmp/nope-runs"))

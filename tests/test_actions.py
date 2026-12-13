@@ -4,6 +4,7 @@ stubbed with canned responses, and every request it receives is recorded.
 
 import io
 import json
+import urllib.request
 import zipfile
 
 import pytest
@@ -273,3 +274,19 @@ def test_download_artifact_missing_name_is_an_error():
     client = make_client(transport)
     with pytest.raises(ActionsError, match="not found"):
         client.download_artifact(42, "repro-run123-pyflakes-744-1", "/tmp/x")
+
+
+def test_redirect_strips_authorization_cross_host_only():
+    """Day 12 repair: artifact zip redirects api.github.com -> Azure blob;
+    forwarding Authorization there earns a 401 from Azure."""
+    from loop_harness.actions import StripAuthOnCrossHostRedirect
+    handler = StripAuthOnCrossHostRedirect()
+    req = urllib.request.Request("https://api.github.com/x.zip")
+    req.add_header("Authorization", "Bearer secret")
+    cross = handler.redirect_request(
+        req, None, 302, "Found", {},
+        "https://productionresultssa0.blob.core.windows.net/x.zip?sig=abc")
+    assert not cross.has_header("Authorization")
+    same = handler.redirect_request(
+        req, None, 302, "Found", {}, "https://api.github.com/y.zip")
+    assert same.has_header("Authorization")

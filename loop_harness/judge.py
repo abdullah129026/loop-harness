@@ -127,7 +127,8 @@ def covered_signatures(rulebook: Rulebook) -> dict[str, str]:
     return covered
 
 
-def novel_failures(rows: list[dict], rulebook: Rulebook) -> list[NovelFailure]:
+def novel_failures(rows: list[dict], rulebook: Rulebook,
+                   include_judged: bool = True) -> list[NovelFailure]:
     """Group failed rows by signature and keep only the uncovered ones.
 
     Passing rows carry no signature and are ignored. A failed row with no
@@ -141,6 +142,8 @@ def novel_failures(rows: list[dict], rulebook: Rulebook) -> list[NovelFailure]:
     for row in rows:
         if row.get("passed"):
             continue
+        if row.get("judged") and not include_judged:
+            continue  # experiments 5-6 learn from mechanical failures only
         signature = row.get("failure_signature")
         if not isinstance(signature, str) or not signature:
             continue
@@ -172,7 +175,8 @@ def novel_failures(rows: list[dict], rulebook: Rulebook) -> list[NovelFailure]:
     return sorted(failures, key=lambda f: f.failure_signature)
 
 
-def review(rulebook: Rulebook, rows: list[dict]) -> list[dict]:
+def review(rulebook: Rulebook, rows: list[dict],
+           include_judged: bool = True) -> list[dict]:
     """Propose one rule per novel failure and report what happened.
 
     Returns one report entry per signature found in the rows, in
@@ -181,6 +185,8 @@ def review(rulebook: Rulebook, rows: list[dict]) -> list[dict]:
     rule id). A proposal's provenance source names the runs its own cases
     came from. The judge writes nothing else to the rulebook.
     """
+    if not include_judged:
+        rows = [r for r in rows if not r.get("judged")]
     covered = covered_signatures(rulebook)
     report: list[dict] = []
     seen: set[str] = set()

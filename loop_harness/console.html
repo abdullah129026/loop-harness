@@ -41,6 +41,9 @@ whatever run you pick. Nothing here leaves this machine.</p>
         <option value="2">2 — ungoverned loop</option>
         <option value="3">3 — governed loop</option>
         <option value="4">4 — governed loop, attempt memory off</option>
+        <option value="5">5 — governed loop + rule learning, referee off</option>
+        <option value="6">6 — governed loop + rule learning, referee on</option>
+        <option value="7">7 — referee on, rule learning from judged cases too</option>
       </select>
     </label>
     <label><input type="checkbox" id="governor"> Governor on</label>
@@ -58,6 +61,7 @@ whatever run you pick. Nothing here leaves this machine.</p>
     <label><input type="checkbox" id="meter-visible"> Show the actor its meter (tokens, time, cost used and budget left)</label>
     <label><input type="checkbox" id="rule-learning"> Rule learning on (judge proposes rules from recorded failures)</label>
     <label><input type="checkbox" id="referee"> Third referee on (proposals judged against the active rulebook before probation)</label>
+    <label><input type="checkbox" id="judged-rule-learning"> Judged cases feed rule learning too (experiment 7; off = mechanical failures only)</label>
     <label>Max attempts per task
       <input type="number" id="max-attempts" value="1" min="1" max="10">
     </label>
@@ -172,7 +176,7 @@ function renderCompare(runs) {
   for (const h of ["Run", "Task set", "Score", "Time (s)", "Tokens", "Cost (est.)",
                    "Stop rule", "Promotions",
                    "Experiment", "Governor", "Memory", "Feedback", "Model",
-                   "Tier", "Meter", "Rule learning", "Referee",
+                   "Tier", "Meter", "Rule learning", "Referee", "Judged learning",
                    "Max attempts", "Executor"]) {
     head.appendChild(el("th", h));
   }
@@ -197,6 +201,7 @@ function renderCompare(runs) {
     row.appendChild(cell(cfg.meter_visible));
     row.appendChild(cell(cfg.rule_learning));
     row.appendChild(cell(cfg.referee));
+    row.appendChild(cell(cfg.judged_rule_learning));
     row.appendChild(cell(cfg.max_attempts_per_task));
     row.appendChild(cell(cfg.executor));
     table.appendChild(row);
@@ -251,13 +256,16 @@ let selectedRun = "";
 let pollTimer = null;
 
 // Picking an experiment presets its canonical switches (and a loop-sized
-// attempt budget for experiments 2-4); the user can still change any of
+// attempt budget for experiments 2-7); the user can still change any of
 // them, and what is sent is what the run records.
 const EXPERIMENT_PRESETS = {
-  1: { governor: false, memory: false, feedback_loop: false, max_attempts: 1 },
-  2: { governor: false, memory: true, feedback_loop: true, max_attempts: 3 },
-  3: { governor: true, memory: true, feedback_loop: true, max_attempts: 3 },
-  4: { governor: true, memory: false, feedback_loop: true, max_attempts: 3 },
+  1: { governor: false, memory: false, feedback_loop: false, max_attempts: 1, rule_learning: false, referee: false, judged_rule_learning: false },
+  2: { governor: false, memory: true, feedback_loop: true, max_attempts: 3, rule_learning: false, referee: false, judged_rule_learning: false },
+  3: { governor: true, memory: true, feedback_loop: true, max_attempts: 3, rule_learning: false, referee: false, judged_rule_learning: false },
+  4: { governor: true, memory: false, feedback_loop: true, max_attempts: 3, rule_learning: false, referee: false, judged_rule_learning: false },
+  5: { governor: true, memory: true, feedback_loop: true, max_attempts: 3, rule_learning: true, referee: false, judged_rule_learning: false },
+  6: { governor: true, memory: true, feedback_loop: true, max_attempts: 3, rule_learning: true, referee: true, judged_rule_learning: false },
+  7: { governor: true, memory: true, feedback_loop: true, max_attempts: 3, rule_learning: true, referee: true, judged_rule_learning: true },
 };
 
 document.getElementById("experiment").addEventListener("change", (event) => {
@@ -267,8 +275,9 @@ document.getElementById("experiment").addEventListener("change", (event) => {
   document.getElementById("memory").checked = preset.memory;
   document.getElementById("feedback-loop").checked = preset.feedback_loop;
   document.getElementById("max-attempts").value = preset.max_attempts;
-  document.getElementById("rule-learning").checked = false;
-  document.getElementById("referee").checked = false;
+  document.getElementById("rule-learning").checked = preset.rule_learning;
+  document.getElementById("referee").checked = preset.referee;
+  document.getElementById("judged-rule-learning").checked = preset.judged_rule_learning;
 });
 
 async function refreshDetail() {
@@ -318,6 +327,7 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
     meter_visible: document.getElementById("meter-visible").checked,
     rule_learning: document.getElementById("rule-learning").checked,
     referee: document.getElementById("referee").checked,
+    judged_rule_learning: document.getElementById("judged-rule-learning").checked,
     max_attempts_per_task: Number(document.getElementById("max-attempts").value),
     max_tokens_per_task: maxTokens ? Number(maxTokens) : null,
     max_time_s_per_task: maxTime ? Number(maxTime) : null,

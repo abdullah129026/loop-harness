@@ -2,7 +2,7 @@
 
 The governor sits outside the loop and owns, per the design doc (3.4):
 
-- The experiment switches: what experiment 1-4 mean as a configuration.
+- The experiment switches: what experiments 1-7 mean as a configuration.
   An experiment number sets the canonical switches; any switch the caller
   sets explicitly wins over the canonical value, so a run can always be
   reproduced from the config recorded on its rows.
@@ -55,13 +55,14 @@ DEFAULT_CONFIG: dict = {
     # context carries its spend so far and the remaining budget. Default
     # off, so the Day 7 experiments stay clean as the control.
     "meter_visible": False,
-    # Rule evolution switches (Day 11, Phase 2): rule learning feeds
+    # Rule evolution switches (Day 11-12, Phase 2): rule learning feeds
     # recorded failures to the judge, the referee switch decides whether
-    # proposals face the third referee before probation. Recorded on
-    # every row from Day 11; experiments 5-7 (Day 12) give them their
-    # canonical shapes and run them.
+    # proposals face the third referee before probation, and
+    # judged_rule_learning decides whether judged verdicts feed the judge
+    # too (experiment 7) or mechanical failures only (experiments 5-6).
     "rule_learning": False,
     "referee": False,
+    "judged_rule_learning": False,
     "max_attempts_per_task": 1,
     "max_tokens_per_task": None,
     "max_time_s_per_task": None,
@@ -74,12 +75,28 @@ DEFAULT_CONFIG: dict = {
 # not part of the experiment shape: max_attempts_per_task is canonical
 # only for experiment 1 (a baseline is one attempt by definition); for
 # experiments 2-4 the caller's attempt budget stands.
+_NO_LEARNING = {"rule_learning": False, "referee": False,
+                "judged_rule_learning": False}
 EXPERIMENTS: dict[int, dict] = {
     1: {"governor": False, "memory": False, "feedback_loop": False,
-        "max_attempts_per_task": 1},
-    2: {"governor": False, "memory": True, "feedback_loop": True},
-    3: {"governor": True, "memory": True, "feedback_loop": True},
-    4: {"governor": True, "memory": False, "feedback_loop": True},
+        "max_attempts_per_task": 1, **_NO_LEARNING},
+    2: {"governor": False, "memory": True, "feedback_loop": True,
+        **_NO_LEARNING},
+    3: {"governor": True, "memory": True, "feedback_loop": True,
+        **_NO_LEARNING},
+    4: {"governor": True, "memory": False, "feedback_loop": True,
+        **_NO_LEARNING},
+    # Phase 2 (Day 12): governed loop plus rule learning. 5 vs 6 prices
+    # the referee; 7 isolates what judged proposals add.
+    5: {"governor": True, "memory": True, "feedback_loop": True,
+        "rule_learning": True, "referee": False,
+        "judged_rule_learning": False},
+    6: {"governor": True, "memory": True, "feedback_loop": True,
+        "rule_learning": True, "referee": True,
+        "judged_rule_learning": False},
+    7: {"governor": True, "memory": True, "feedback_loop": True,
+        "rule_learning": True, "referee": True,
+        "judged_rule_learning": True},
 }
 
 
@@ -92,7 +109,7 @@ def resolve_config(raw: dict | None = None) -> dict:
     raw = raw or {}
     experiment = raw.get("experiment", DEFAULT_CONFIG["experiment"])
     if experiment not in EXPERIMENTS:
-        raise ValueError(f"unknown experiment {experiment!r}: expected 1-4")
+        raise ValueError(f"unknown experiment {experiment!r}: expected 1-7")
     executor = raw.get("executor", DEFAULT_CONFIG["executor"])
     if executor not in ("local", "actions"):
         raise ValueError(f"unknown executor {executor!r}: expected 'local' or 'actions'")
@@ -102,7 +119,7 @@ def resolve_config(raw: dict | None = None) -> dict:
     meter_visible = raw.get("meter_visible", DEFAULT_CONFIG["meter_visible"])
     if not isinstance(meter_visible, bool):
         raise ValueError(f"meter_visible must be true or false, got {meter_visible!r}")
-    for switch in ("rule_learning", "referee"):
+    for switch in ("rule_learning", "referee", "judged_rule_learning"):
         value = raw.get(switch, DEFAULT_CONFIG[switch])
         if not isinstance(value, bool):
             raise ValueError(f"{switch} must be true or false, got {value!r}")

@@ -34,12 +34,15 @@ from .governor import (
 )
 from .memory import MemoryStore
 from .results import ResultRow, append_result, new_run_id, run_dir, write_summary
+from .rule_learning import run_rule_learning
 from .tasks import TaskSet, load_task_set
 
 
 def run_experiment(task_set: TaskSet, config: dict | None = None,
                    runs_dir: str | Path = "runs", run_id: str | None = None,
-                   actions_client: ActionsClient | None = None
+                   actions_client: ActionsClient | None = None,
+                   rule_seed_dir: str | Path = ".",
+                   learning_library_dirs: list[str | Path] | None = None
                    ) -> tuple[str, list[ResultRow]]:
     """Run every task, retrying failed ones while the config's loop allows it.
 
@@ -164,10 +167,21 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         )
         append_decision(runs_dir, run_id, decision)
         decisions.append(decision)
+    learning_counts = None
+    if config["rule_learning"]:
+        # Day 12: judge -> referee (or skip) -> probation over this
+        # run's failures, into the run's own seeded copy of the rule
+        # logs, before the summary lands so a finished run's summary
+        # already carries its learning counts.
+        report = run_rule_learning(
+            run_dir(runs_dir, run_id), config, seed_dir=rule_seed_dir,
+            library_dirs=learning_library_dirs)
+        learning_counts = report["counts"]
     write_summary(
         runs_dir, run_id, task_set.version, config, rows,
         stop_rule_firings=sum(d.stop_rule_fired for d in decisions),
         promotions=sum(d.promotion is not None for d in decisions),
+        rule_learning=learning_counts,
     )
     return run_id, rows
 

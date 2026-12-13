@@ -228,10 +228,32 @@ The Day 7 results are in `results/experiments-1-4-day7.md`: the full
 run logs by hand.
 
 Day 11 adds the `rule_learning` and `referee` switches to the config and
-the console form, recorded on every row. They get their canonical
-experiment shapes on Day 12 (experiments 5-7); until then the learning
-pipeline runs through its commands (`python -m loop_harness.judge`,
-`python -m loop_harness.referee`, `python -m loop_harness.probation`).
+the console form, recorded on every row.
+
+Day 12 wires rule learning into the runner and gives experiments 5-7
+their canonical shapes, all on the governed loop (experiment 3's shape
+plus learning):
+
+- Experiment 5: rule learning on, referee off. Proposals go straight to
+  probation; rules activate after probation only.
+- Experiment 6: rule learning on, referee on. Proposals face the third
+  referee before probation. 5 vs 6 prices the referee.
+- Experiment 7: referee on, and rule learning is fed from judged cases
+  as well as mechanical ones (`judged_rule_learning`); 5-6 learn from
+  mechanical failures only.
+
+After a rule-learning run's attempts are scored, the judge proposes from
+that run's failures, the referee (or its recorded absence) disposes,
+probation replays against the past-case library, and the governor
+promotes from the replay numbers (`loop_harness/rule_learning.py`).
+Each run learns into its own copy of the rule logs inside the run dir,
+seeded from the committed logs, so compared experiments start from the
+same rulebook state and no experiment mutates the committed book. The
+starting state and every proposal, verdict and probation result land in
+`runs/<run-id>/rule_learning.json`; the counts ride in `summary.json`.
+The standalone commands (`python -m loop_harness.judge`,
+`python -m loop_harness.referee`, `python -m loop_harness.probation`)
+still run the layer by hand against the committed logs.
 
 ## Rules that never bend
 
@@ -256,4 +278,4 @@ Phase 2 (Days 8-13, master build prompt 0.8): the rule evolution layer.
 Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge
 (two real proposals from the recorded logs, both waiting on the referee).
 Day 10: third referee (both Day 9 proposals cleared to probation; no active rules to conflict with). Day 11: probation replay and console switches.
-Day 12: experiments 5-7. Day 13: Phase 2 results summary.
+Day 12: experiments 5-7 on task set v1, both actor tiers. Day 13: Phase 2 results summary.

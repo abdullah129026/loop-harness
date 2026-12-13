@@ -60,7 +60,8 @@ def append_result(base: str | Path, run_id: str, row: ResultRow) -> Path:
 
 def write_summary(base: str | Path, run_id: str, task_set_version: str, config: dict,
                   rows: list[ResultRow], *, stop_rule_firings: int = 0,
-                  promotions: int = 0) -> Path:
+                  promotions: int = 0,
+                  rule_learning: dict | None = None) -> Path:
     """Write summary.json: score, attempts, tokens, time, cost. Returns its path.
 
     Score is per task (a task passes if any of its attempts passed), not per
@@ -83,6 +84,9 @@ def write_summary(base: str | Path, run_id: str, task_set_version: str, config: 
         "attempts": len(rows),
         "stop_rule_firings": stop_rule_firings,
         "promotions": promotions,
+        # Day 12: rule-learning counts for experiments 5-7, null when the
+        # switch was off. Full record in rule_learning.json in the run dir.
+        "rule_learning": rule_learning,
         "total_wall_time_s": total_time,
         "total_tokens": total_tokens if any(r.tokens is not None for r in rows) else None,
         "total_cost_estimated": total_cost if any(r.cost_estimated is not None for r in rows) else None,
