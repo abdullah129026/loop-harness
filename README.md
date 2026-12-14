@@ -255,6 +255,13 @@ The standalone commands (`python -m loop_harness.judge`,
 `python -m loop_harness.referee`, `python -m loop_harness.probation`)
 still run the layer by hand against the committed logs.
 
+The Day 13 Phase 2 results are in
+`results/experiments-5-7-phase2-day13.md`: experiments 5-7 on both
+tiers, verified against the raw run logs by hand, with the Days 9-11
+live layer history and the placeholder-actor caveat stated plainly.
+All six runs scored 10/10 with zero proposals, so the referee is not
+priced yet; that waits on a real model-calling actor.
+
 ## Rules that never bend
 
 - The loop under test can never touch the benchmark, the evaluator, or its
@@ -278,4 +285,9 @@ Phase 2 (Days 8-13, master build prompt 0.8): the rule evolution layer.
 Day 8: rulebook store and priority ladder. Day 9: rule-proposing judge
 (two real proposals from the recorded logs, both waiting on the referee).
 Day 10: third referee (both Day 9 proposals cleared to probation; no active rules to conflict with). Day 11: probation replay and console switches.
-Day 12: experiments 5-7 on task set v1, both actor tiers. Day 13: Phase 2 results summary.
+Day 12: experiments 5-7 on task set v1, both actor tiers. Day 13:
+Phase 2 results summary in `results/experiments-5-7-phase2-day13.md`,
+verified against the raw logs. The 13-day plan is complete; the next
+step is a decision, not a build day: the real model-calling actor,
+without which experiments 1-7 cannot discriminate between
+configurations.
