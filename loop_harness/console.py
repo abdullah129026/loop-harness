@@ -61,6 +61,7 @@ CONFIG_SPEC = {
     "judged_rule_learning": ("bool", None, None),
     "max_attempts_per_task": ("int", 1, 10),
     "max_tokens_per_task": ("int_or_none", 1, None),
+    "max_tokens_per_run": ("int_or_none", 1, None),
     "max_time_s_per_task": ("int_or_none", 1, None),
     "executor": ("enum", ("local", "actions"), None),
 }

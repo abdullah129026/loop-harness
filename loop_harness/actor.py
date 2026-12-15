@@ -53,6 +53,11 @@ class Attempt:
     statement: str = ""
     memory_seen: int = 0
     meter_seen: bool = False
+    # Model actor (post Day 13): the generated reproduction script awaiting
+    # execution, and the basis for any cost figure. Both None on the
+    # placeholder path.
+    repro_code: str | None = None
+    cost_basis: str | None = None
 
 
 def _meter_fragment(meter: dict) -> str:

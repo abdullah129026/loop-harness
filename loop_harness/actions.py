@@ -166,16 +166,28 @@ class ActionsClient:
         return body
 
     # -- the flow ---------------------------------------------------------
-    def dispatch(self, task_id: str, run_id: str, attempt_no: int) -> None:
-        """Dispatch the workflow for one task attempt. 204 means accepted."""
+    def dispatch(self, task_id: str, run_id: str, attempt_no: int,
+                 repro_code: str | None = None) -> None:
+        """Dispatch the workflow for one task attempt. 204 means accepted.
+
+        ``repro_code`` is the model actor's generated reproduction script,
+        base64-carried as a workflow input; without it the workflow runs
+        the task's recorded reproduction (the placeholder path). The code
+        executes only inside the workflow's Docker confinement.
+        """
+        inputs = {
+            "task_id": task_id,
+            "run_id": run_id,
+            "attempt_no": str(attempt_no),
+        }
+        if repro_code is not None:
+            import base64
+            inputs["repro_code_b64"] = base64.b64encode(
+                repro_code.encode()).decode()
         status, body, _headers = self.transport(
             "POST",
             API_BASE + f"/repos/{self.repo}/actions/workflows/{self.workflow}/dispatches",
-            {"ref": self.ref, "inputs": {
-                "task_id": task_id,
-                "run_id": run_id,
-                "attempt_no": str(attempt_no),
-            }},
+            {"ref": self.ref, "inputs": inputs},
         )
         if status != 204:
             try:
@@ -261,7 +273,8 @@ class ActionsClient:
 
     def execute_task(self, task, run_id: str, attempt_no: int,
                      memory_view=(), poll_interval_s: int = POLL_INTERVAL_S,
-                     timeout_s: int = POLL_TIMEOUT_S) -> Attempt:
+                     timeout_s: int = POLL_TIMEOUT_S,
+                     repro_code: str | None = None) -> Attempt:
         """Dispatch one attempt on Actions and return it as an Attempt.
 
         The attempt passes exactly when the downloaded result.json says
@@ -270,7 +283,7 @@ class ActionsClient:
         """
         started = time.monotonic()
         since = datetime.now(timezone.utc)
-        self.dispatch(task.id, run_id, attempt_no)
+        self.dispatch(task.id, run_id, attempt_no, repro_code=repro_code)
         run = self.find_run(since)
         finished = self.wait(run["id"], poll_interval_s, timeout_s)
         name = artifact_name(run_id, task.id, attempt_no)

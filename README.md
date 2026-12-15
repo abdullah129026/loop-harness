@@ -262,6 +262,51 @@ live layer history and the placeholder-actor caveat stated plainly.
 All six runs scored 10/10 with zero proposals, so the referee is not
 priced yet; that waits on a real model-calling actor.
 
+## Real model actor (post Day 13)
+
+The placeholder actor cannot fail, so it cannot price the referee. The
+model actor (`loop_harness/model_actor.py`) fixes that without putting
+any provider credential in this repo: the operator configures
+`actor_command`, a local command that reads one JSON payload on stdin
+and writes one JSON object on stdout. That command owns the provider
+call and its authentication, however the operator stores it.
+
+- Attempt: the harness sends the task (issue, expected error
+  signature), the governor-released memory view, the active rules, and
+  the meter only when `meter_visible` is on (default off). The command
+  replies with `repro_code`, a short `statement`, and provider
+  `usage.total_tokens`. Code containing the expected signature as a
+  literal is rejected before execution.
+- Execution: model-written code runs only in the GitHub Actions Docker
+  confinement (network off), via the workflow's `repro_code_b64`
+  input. It never runs as a local subprocess; the runner refuses that
+  configuration.
+- Rule proposals: once per failed task (rule learning on), the command
+  is asked for one proposed rule with a structured claim. Proposals are
+  recorded in `actor_proposals.jsonl` in the run dir and enter the
+  rulebook through the same referee, probation and governor path as
+  judge proposals. The actor proposes; it cannot activate anything.
+- Budget: `max_tokens_per_run` is a whole-run cap (FreeHand 0.9),
+  enforced by the runner from provider usage across attempts and
+  proposals. A run that hits it stops cleanly, records
+  `stopped_reason`, and keeps the full task set as its score
+  denominator. A provider rate limit stops the run the same way; it is
+  never retried into.
+- Records: `actor_attempts.jsonl` in the run dir holds the exact code
+  proposed per attempt; `summary.json` carries `whole_run_tokens`,
+  `actor_proposal_tokens` and the cap. `model` and `actor_tier` are on
+  every row's config, so results report per tier, never blended.
+
+Example config (the command is the operator's own wrapper):
+
+```json
+{"experiment": 6, "executor": "actions",
+ "actor_command": ["python3", "/path/to/my_actor.py"],
+ "model": "openai/gpt-oss-20b", "actor_tier": "cheap",
+ "max_attempts_per_task": 3, "max_tokens_per_run": 45000}
+```
+
+
 ## Rules that never bend
 
 - The loop under test can never touch the benchmark, the evaluator, or its
@@ -269,7 +314,8 @@ priced yet; that waits on a real model-calling actor.
 - Memory is append-only. Corrections are new entries, never edits.
 - Judged scores are flagged as judged in every table and export.
 - No invented numbers: an estimate says estimated and names its basis.
-- API keys only in environment variables, never in code, logs, or the repo.
+- API keys never in code, logs, or the repo. The harness holds no
+  provider credential at all: the actor command owns authentication.
 - Tests green before any push.
 
 ## Build plan

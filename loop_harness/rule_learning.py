@@ -96,7 +96,41 @@ def run_rule_learning(run_dir: str | Path, config: dict,
     }
 
     rows = judge.load_verdicts([run_dir])
-    proposals = judge.review(
+    # Actor proposals (model actor, recorded per failed task) enter the
+    # book first, with their structured claim for the referee's
+    # mechanical checks. The judge then covers any novel signature the
+    # actor did not propose on; covered signatures propose nothing twice.
+    actor_proposals: list[dict] = []
+    proposals_file = run_dir / "actor_proposals.jsonl"
+    if proposals_file.exists():
+        for line in proposals_file.read_text().splitlines():
+            if not line.strip():
+                continue
+            raw = json.loads(line)
+            rule_id = "actor-" + judge.rule_id_for(
+                f"{raw.get('task_id')}-{raw.get('failure_signature')}"
+            )[len("rule-"):]
+            if book.current(rule_id) is not None:
+                actor_proposals.append({
+                    "failure_signature": raw.get("failure_signature"),
+                    "status": "already-covered", "rule_id": rule_id,
+                    "source": "actor", "cases": []})
+                continue
+            provenance = {
+                "failure_signature": raw.get("failure_signature"),
+                "evidence": raw.get("evidence") or "",
+                "source": f"actor:{run_dir.name}",
+            }
+            if isinstance(raw.get("claim"), dict):
+                provenance["claim"] = raw["claim"]
+            entry = book.propose(rule_id, raw["rule_text"], provenance)
+            actor_proposals.append({
+                "failure_signature": raw.get("failure_signature"),
+                "status": "proposed", "rule_id": entry.rule_id,
+                "text": entry.text, "source": "actor",
+                "task_id": raw.get("task_id"),
+                "tokens": raw.get("tokens"), "cases": []})
+    proposals = actor_proposals + judge.review(
         book, rows,
         include_judged=bool(config.get("judged_rule_learning", False)))
     proposed_ids = [p["rule_id"] for p in proposals

@@ -61,7 +61,10 @@ def append_result(base: str | Path, run_id: str, row: ResultRow) -> Path:
 def write_summary(base: str | Path, run_id: str, task_set_version: str, config: dict,
                   rows: list[ResultRow], *, stop_rule_firings: int = 0,
                   promotions: int = 0,
-                  rule_learning: dict | None = None) -> Path:
+                  rule_learning: dict | None = None,
+                  tasks_total: int | None = None,
+                  actor_proposal_tokens: int = 0,
+                  stopped_reason: str | None = None) -> Path:
     """Write summary.json: score, attempts, tokens, time, cost. Returns its path.
 
     Score is per task (a task passes if any of its attempts passed), not per
@@ -74,14 +77,28 @@ def write_summary(base: str | Path, run_id: str, task_set_version: str, config: 
     total_time = round(sum(r.wall_time_s for r in rows), 3)
     total_tokens = sum(r.tokens for r in rows if r.tokens is not None)
     total_cost = sum(r.cost_estimated for r in rows if r.cost_estimated is not None)
+    # Denominator is the whole task set when the runner says so: a run
+    # stopped early by its whole-run budget must not shrink the score.
+    denominator = tasks_total if tasks_total is not None else len(task_ids)
     summary = {
         "run_id": run_id,
         "task_set_version": task_set_version,
         "config": config,
-        "tasks": len(task_ids),
+        "tasks": denominator,
+        "tasks_attempted": len(task_ids),
         "passed": passed,
-        "score": f"{passed}/{len(task_ids)}" if task_ids else "0/0",
+        "score": f"{passed}/{denominator}" if denominator else "0/0",
         "attempts": len(rows),
+        # Whole-run token accounting (model actor): attempt tokens plus
+        # rule-proposal tokens, against the configured cap. Nulls when
+        # no model call happened.
+        "actor_proposal_tokens": actor_proposal_tokens or None,
+        "whole_run_tokens": (
+            total_tokens + actor_proposal_tokens
+            if any(r.tokens is not None for r in rows) or actor_proposal_tokens
+            else None),
+        "max_tokens_per_run": config.get("max_tokens_per_run"),
+        "stopped_reason": stopped_reason,
         "stop_rule_firings": stop_rule_firings,
         "promotions": promotions,
         # Day 12: rule-learning counts for experiments 5-7, null when the

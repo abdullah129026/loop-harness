@@ -25,6 +25,11 @@ on:
         description: "Attempt number within the task"
         required: true
         type: string
+      repro_code_b64:
+        description: "Optional base64 reproduction script from the model actor; empty runs the recorded reproduction"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   repro:
@@ -35,9 +40,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run the reproduction check
+        env:
+          TASK_ID: ${{ inputs.task_id }}
+          REPRO_CODE_B64: ${{ inputs.repro_code_b64 }}
         run: |
-          python -m loop_harness.patchpilot_check \
-            --task "${{ inputs.task_id }}" --out repro-result
+          if [ -n "$REPRO_CODE_B64" ]; then
+            python -m loop_harness.patchpilot_check \
+              --task "$TASK_ID" --out repro-result \
+              --repro-b64 "$REPRO_CODE_B64"
+          else
+            python -m loop_harness.patchpilot_check \
+              --task "$TASK_ID" --out repro-result
+          fi
       - name: Upload repro artifact
         if: always()
         uses: actions/upload-artifact@v4

@@ -21,7 +21,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import actor
+from . import actor, model_actor
 from .actions import ActionsClient, ActionsError
 from .evaluator import evaluate, evaluate_repro
 from .governor import (
@@ -35,7 +35,16 @@ from .governor import (
 from .memory import MemoryStore
 from .results import ResultRow, append_result, new_run_id, run_dir, write_summary
 from .rule_learning import run_rule_learning
+from .rulebook import Rulebook
 from .tasks import TaskSet, load_task_set
+
+# Whole-run budget reserves (model actor): an attempt or proposal only
+# starts when the remaining budget can plausibly cover prompt plus a
+# bounded reply. The cap itself is whole-run only (FreeHand 0.9); these
+# reserves stop the run cleanly instead of starting a call it cannot
+# finish inside the budget.
+ATTEMPT_TOKEN_RESERVE = 800
+PROPOSAL_TOKEN_RESERVE = 600
 
 
 def run_experiment(task_set: TaskSet, config: dict | None = None,
@@ -65,22 +74,113 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                     "no PatchPilot reproduction metadata"
                 )
         actions_client = actions_client or ActionsClient.from_env()
+    if config.get("actor_command") and config["executor"] != "actions" \
+            and any("error_signature" in task.meta
+                    for task in task_set.tasks):
+        # Model-written code executes only in the Actions Docker
+        # confinement, never as a local subprocess.
+        raise ValueError(
+            "actor_command on PatchPilot tasks requires executor "
+            "'actions': model code never runs locally")
+    # Active rules are governor-released learned material for the actor.
+    active_rules: list[str] = []
+    seed_book = Path(rule_seed_dir) / "rulebook.jsonl"
+    if config.get("actor_command") and seed_book.exists():
+        active_rules = [e.text for e in Rulebook(seed_book).active_rules()]
     memory = MemoryStore(run_dir(runs_dir, run_id) / "memory.jsonl")
+    spent_tokens = 0
+    proposal_tokens = 0
+    stopped_reason: str | None = None
+
+    def budget_remaining() -> int | None:
+        cap = config.get("max_tokens_per_run")
+        return None if cap is None else cap - spent_tokens - proposal_tokens
     rows: list[ResultRow] = []
     decisions: list[TaskDecision] = []
     for task in task_set.tasks:
+        remaining = budget_remaining()
+        if stopped_reason is not None or (
+                remaining is not None and remaining < ATTEMPT_TOKEN_RESERVE):
+            if stopped_reason is None:
+                stopped_reason = "whole_run_token_budget"
+            decision = TaskDecision(
+                task_id=task.id, outcome="not_run", attempts_used=0,
+                stop_rule_fired=False, budget_reason="tokens",
+                governor_enabled=governor.enabled, promotion=None)
+            append_decision(runs_dir, run_id, decision)
+            decisions.append(decision)
+            continue
         task_entries = []
         outcome: str | None = None
         stop_rule_fired = False
         budget_reason: str | None = None
         for attempt_no in range(1, config["max_attempts_per_task"] + 1):
+            if attempt_no > 1:
+                remaining = budget_remaining()
+                if remaining is not None \
+                        and remaining < ATTEMPT_TOKEN_RESERVE:
+                    stopped_reason = "whole_run_token_budget"
+                    outcome = "budget_exhausted"
+                    budget_reason = "tokens"
+                    break
             view = governor.release_view(memory, task.id, attempt_no)
             # The meter is built from this task's entries so far, only
             # when the switch is on; the Actions executor has no actor
             # context to show it to, so its attempts record meter_seen
             # False and the switch state is still on the row's config.
             meter = governor.meter(task_entries)
-            if config["executor"] == "actions":
+            att = None
+            if config.get("actor_command"):
+                try:
+                    generated = model_actor.attempt_via_command(
+                        config["actor_command"], task, attempt_no,
+                        memory_view=view, meter=meter,
+                        active_rules=active_rules,
+                        model=config.get("model"),
+                        token_budget_remaining=budget_remaining())
+                except model_actor.ModelActorError as exc:
+                    # A provider failure is a failed attempt with the
+                    # evidence recorded; a rate limit stops the run
+                    # cleanly instead of retrying into the limit.
+                    from .actor import Attempt as _Attempt
+                    generated = _Attempt(
+                        task_id=task.id, attempt_no=attempt_no, exit_code=1,
+                        stdout="", stderr=f"actor command failed: {exc}",
+                        wall_time_s=0.0,
+                        statement=f"attempt {attempt_no}: actor command failed",
+                        memory_seen=len(view), meter_seen=meter is not None)
+                    if exc.rate_limited:
+                        stopped_reason = "actor_rate_limited"
+                spent_tokens += generated.tokens or 0
+                # Audit record: the exact code the model proposed.
+                with (run_dir(runs_dir, run_id)
+                      / "actor_attempts.jsonl").open("a") as f:
+                    f.write(json.dumps({
+                        "task_id": task.id, "attempt_no": attempt_no,
+                        "model": config.get("model"),
+                        "actor_tier": config.get("actor_tier"),
+                        "tokens": generated.tokens,
+                        "statement": generated.statement,
+                        "repro_code": generated.repro_code,
+                    }) + "\n")
+                if generated.repro_code:
+                    try:
+                        executed = actions_client.execute_task(
+                            task, run_id, attempt_no, memory_view=view,
+                            repro_code=generated.repro_code)
+                    except ActionsError as exc:
+                        print(f"error: {exc}", file=sys.stderr)
+                        raise
+                    executed.tokens = generated.tokens
+                    executed.cost_estimated = generated.cost_estimated
+                    executed.cost_basis = generated.cost_basis
+                    executed.statement = generated.statement
+                    executed.meter_seen = generated.meter_seen
+                    executed.repro_code = generated.repro_code
+                    att = executed
+                else:
+                    att = generated
+            elif config["executor"] == "actions":
                 try:
                     att = actions_client.execute_task(
                         task, run_id, attempt_no, memory_view=view)
@@ -118,7 +218,9 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                 timed_out=att.timed_out,
                 tokens=att.tokens,
                 cost_estimated=att.cost_estimated,
-                cost_basis="no model calls in Day 1 scaffold" if att.cost_estimated is None else None,
+                cost_basis=att.cost_basis or (
+                    "no model calls in Day 1 scaffold"
+                    if att.cost_estimated is None else None),
                 judged=verdict.judged,
                 failure_signature=verdict.failure_signature,
                 evidence=verdict.evidence,
@@ -127,6 +229,9 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
             )
             append_result(runs_dir, run_id, row)
             rows.append(row)
+            if stopped_reason is not None and not verdict.passed:
+                outcome = "failed"
+                break
             if verdict.passed:
                 outcome = "passed"
                 break
@@ -167,6 +272,31 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         )
         append_decision(runs_dir, run_id, decision)
         decisions.append(decision)
+        # One actor rule proposal per failed task (rule learning on,
+        # budget allowing). Recorded in the run dir; rule_learning
+        # proposes it into the book for referee/probation/governor.
+        if (config.get("actor_command") and config["rule_learning"]
+                and outcome != "passed" and task_entries
+                and stopped_reason is None):
+            remaining = budget_remaining()
+            if remaining is None or remaining >= PROPOSAL_TOKEN_RESERVE:
+                last = task_entries[-1]
+                try:
+                    proposal = model_actor.propose_rule_via_command(
+                        config["actor_command"], task,
+                        last.failure_signature or "unknown",
+                        last.evidence, active_rules=active_rules,
+                        model=config.get("model"),
+                        token_budget_remaining=remaining)
+                except model_actor.ModelActorError as exc:
+                    if exc.rate_limited:
+                        stopped_reason = "actor_rate_limited"
+                    proposal = None
+                if proposal is not None:
+                    proposal_tokens += proposal["tokens"]
+                    with (run_dir(runs_dir, run_id)
+                          / "actor_proposals.jsonl").open("a") as f:
+                        f.write(json.dumps(proposal) + "\n")
     learning_counts = None
     if config["rule_learning"]:
         # Day 12: judge -> referee (or skip) -> probation over this
@@ -182,6 +312,9 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         stop_rule_firings=sum(d.stop_rule_fired for d in decisions),
         promotions=sum(d.promotion is not None for d in decisions),
         rule_learning=learning_counts,
+        tasks_total=len(task_set),
+        actor_proposal_tokens=proposal_tokens,
+        stopped_reason=stopped_reason,
     )
     return run_id, rows
 
