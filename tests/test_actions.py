@@ -157,7 +157,7 @@ def test_find_run_tolerates_clock_skew():
     from datetime import datetime, timezone
     transport = FakeTransport()
     transport.runs_list = [
-        {"id": 5, "event": "workflow_dispatch", "created_at": "2026-12-07T09:59:00Z"},
+        {"id": 5, "event": "workflow_dispatch", "created_at": "2026-12-07T09:59:50Z"},
     ]
     client = make_client(transport)
     run = client.find_run(datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc))

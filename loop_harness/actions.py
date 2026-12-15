@@ -42,10 +42,12 @@ POLL_TIMEOUT_S = 1800
 # machine's (measured ~2s on 2026-12-08), so a run dispatched just now can
 # be stamped slightly before the `since` taken before the dispatch, and
 # the list endpoint can lag the dispatch by seconds. The margin covers
-# the skew; the retry covers the lag. The margin is wider than the gap
-# between sequential dispatches (~37s), so runs already consumed are
-# tracked in _seen_run_ids and never re-found.
-FIND_RUN_SKEW_MARGIN_S = 120
+# the skew; the retry covers the lag. Runs already consumed by this
+# client are tracked in _seen_run_ids and never re-found. The margin
+# stays narrow (20s): at 120s a fresh client starting the next
+# experiment re-found the previous run's last dispatch and downloaded
+# the wrong artifact name (hit live 2026-12-15, experiment 5 attempt 1).
+FIND_RUN_SKEW_MARGIN_S = 20
 FIND_RUN_TIMEOUT_S = 60
 FIND_RUN_POLL_INTERVAL_S = 5
 
