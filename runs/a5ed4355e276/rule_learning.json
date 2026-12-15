@@ -1,0 +1,162 @@
+{
+  "run_id": "a5ed4355e276",
+  "experiment": 6,
+  "actor_tier": "cheap",
+  "rule_learning": true,
+  "referee": true,
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": "/home/hatch/workspace/loop-harness",
+    "seed_sha256": {
+      "rulebook.jsonl": "541f089dcd2803beae734bbe8132d751520496486d907b8b1018aad38ba26075",
+      "referee.jsonl": "723d925cb1591c1d4e49e82414b951eba702e1cee28260f543ef40c3609f5ca4",
+      "probation.jsonl": "51e9796696868e185cd0e067a79fa19722a2e54b6a9221934214fbf984744fa7",
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 6,
+    "rulebook_head": "8429175db3f04b2e6f5f91cebc63eae4fe8caa79aeea40280a45072dfa467a48",
+    "rules_by_status": {
+      "active": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ]
+    }
+  },
+  "rows_read": 5,
+  "failed_rows": 5,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed",
+      "text": "When a test fails with exit_1:repro-not-observed, automatically capture the full stderr output and verify that the expected error signature is present; if it is missing, retry the test with PYTHONFAULTHANDLER=1 to force a detailed traceback.",
+      "source": "actor",
+      "task_id": "pyflakes-744",
+      "tokens": 1520,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed",
+      "text": "When a task fails with exit_1:repro-not-observed, do not retry the same attempt; instead, capture the full environment state and input files, compare them to the original run, and if any discrepancy exists, abort and flag a measurement error.",
+      "source": "actor",
+      "task_id": "pyflakes-764",
+      "tokens": 1361,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "already-covered",
+      "rule_id": "rule-exit-1-repro-not-observed",
+      "cases": [
+        {
+          "run_id": "a5ed4355e276",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5ed4355e276",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5ed4355e276",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5ed4355e276",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5ed4355e276",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [
+    {
+      "verdict_id": "verdict-0003",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'test fails because the expected error signature was not observed', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'test fails because the expected error signature was not observed', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "94c68dc88ca746f2b2d8b2825d25d14190b4e4e6ebfdfc1fe7bdbc77db86647d",
+      "rulebook_entries": 8,
+      "rulebook_head": "ebecfe6fc8f607341332f5699d397457973939f7415dcdb405c1276a69e39199",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 3,
+      "prev_hash": "afe0f17ceb58081139dddd3f4cc5ddd29034ed0f86e52195c9bb2eaf2366da86",
+      "entry_hash": "dc9771a6bac73a5f260b7af0d4731be533b470e8b2ac072cc60c98d94a21daa5",
+      "timestamp": "2026-12-15T14:42:14.150334+00:00"
+    },
+    {
+      "verdict_id": "verdict-0004",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'when a task fails with exit_1:repro-not-observed', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'when a task fails with exit_1:repro-not-observed', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "ebecfe6fc8f607341332f5699d397457973939f7415dcdb405c1276a69e39199",
+      "rulebook_entries": 8,
+      "rulebook_head": "ebecfe6fc8f607341332f5699d397457973939f7415dcdb405c1276a69e39199",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 4,
+      "prev_hash": "dc9771a6bac73a5f260b7af0d4731be533b470e8b2ac072cc60c98d94a21daa5",
+      "entry_hash": "88acd160ee74efeb9fc277b6e819e785dc8bcb731c1c108f114c36f29fb40f97",
+      "timestamp": "2026-12-15T14:42:14.151315+00:00"
+    }
+  ],
+  "probation_results": [],
+  "library_cases": 204,
+  "library_hash": "2b21d274ab84e03123c620859dc09289e1e7928e4e9157cb9c38440e1e17d518",
+  "final_status": {
+    "actor-pyflakes-744-exit-1-repro-not-observed": "proposed",
+    "actor-pyflakes-764-exit-1-repro-not-observed": "proposed"
+  },
+  "counts": {
+    "proposed": 2,
+    "already_covered": 1,
+    "referee_cleared": 0,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 2,
+    "probation_passed": 0,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 0,
+    "wrongly_rejected": 0
+  }
+}

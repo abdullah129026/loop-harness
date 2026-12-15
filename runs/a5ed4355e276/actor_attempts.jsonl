@@ -1,0 +1,5 @@
+{"task_id": "pyflakes-744", "attempt_no": 1, "model": "openai/gpt-oss-20b", "actor_tier": "cheap", "tokens": 1775, "statement": "model reply was not JSON", "repro_code": null}
+{"task_id": "pyflakes-744", "attempt_no": 2, "model": "openai/gpt-oss-20b", "actor_tier": "cheap", "tokens": 1804, "statement": "model reply was not JSON", "repro_code": null}
+{"task_id": "pyflakes-764", "attempt_no": 1, "model": "openai/gpt-oss-20b", "actor_tier": "cheap", "tokens": 1773, "statement": "model reply was not JSON", "repro_code": null}
+{"task_id": "pyflakes-764", "attempt_no": 2, "model": "openai/gpt-oss-20b", "actor_tier": "cheap", "tokens": 1802, "statement": "model reply was not JSON", "repro_code": null}
+{"task_id": "pyflakes-834", "attempt_no": 1, "model": "openai/gpt-oss-20b", "actor_tier": "cheap", "tokens": null, "statement": "attempt 1: actor command failed", "repro_code": null}

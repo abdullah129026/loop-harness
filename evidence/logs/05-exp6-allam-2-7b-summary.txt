@@ -1,0 +1,25 @@
+Experiment 6 (referee on), allam-2-7b weaker arm
+run c89560872a8f  experiment 6  model allam-2-7b  tier cheap  meter_visible False
+score 0/10  attempts 20  whole_run_tokens 16141  cap 30000  stopped None
+rule_learning {"proposed": 9, "already_covered": 1, "referee_cleared": 0, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 9, "probation_passed": 0, "probation_failed": 0, "probation_inconclusive": 0, "activated": 0, "wrongly_rejected": 0}
+
+pyflakes-744     attempt 1  exit_1:repro-not-observed  tokens None
+pyflakes-744     attempt 2  exit_1:repro-not-observed  tokens 569
+pyflakes-764     attempt 1  exit_1:repro-not-observed  tokens 624
+pyflakes-764     attempt 2  exit_1:repro-not-observed  tokens 516
+pyflakes-834     attempt 1  exit_1:repro-not-observed  tokens 493
+pyflakes-834     attempt 2  exit_1:repro-not-observed  tokens 616
+pyupgrade-194    attempt 1  exit_1:repro-not-observed  tokens 1262
+pyupgrade-194    attempt 2  exit_1:repro-not-observed  tokens 471
+pyupgrade-437    attempt 1  exit_1:repro-not-observed  tokens 1261
+pyupgrade-437    attempt 2  exit_1:repro-not-observed  tokens 488
+packaging-638    attempt 1  exit_1:repro-not-observed  tokens 402
+packaging-638    attempt 2  exit_1:repro-not-observed  tokens 534
+humanize-17      attempt 1  exit_1:repro-not-observed  tokens None
+humanize-17      attempt 2  exit_1:repro-not-observed  tokens 455
+humanize-57      attempt 1  exit_1:repro-not-observed  tokens 1256
+humanize-57      attempt 2  exit_1:repro-not-observed  tokens 432
+humanize-62      attempt 1  exit_1:repro-not-observed  tokens 531
+humanize-62      attempt 2  exit_1:repro-not-observed  tokens 489
+humanize-122     attempt 1  exit_1:repro-not-observed  tokens 489
+humanize-122     attempt 2  exit_1:repro-not-observed  tokens 542

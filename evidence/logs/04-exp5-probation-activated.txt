@@ -1,0 +1,12 @@
+Probation and activation, experiment 5 (referee off)
+run 902308c26b95  counts {"proposed": 8, "already_covered": 1, "referee_cleared": 0, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 0, "probation_passed": 8, "probation_failed": 0, "probation_inconclusive": 0, "activated": 8, "wrongly_rejected": 0}
+
+probation actor-pyflakes-744-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-pyflakes-764-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-pyflakes-834-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-pyupgrade-194-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-pyupgrade-437-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-packaging-638-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-humanize-57-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+probation actor-humanize-122-exit-1-repro-not-observed: passed caught 41 wrongly_rejected 0 promotion active
+final_status {"actor-pyflakes-744-exit-1-repro-not-observed": "active", "actor-pyflakes-764-exit-1-repro-not-observed": "active", "actor-pyflakes-834-exit-1-repro-not-observed": "active", "actor-pyupgrade-194-exit-1-repro-not-observed": "active", "actor-pyupgrade-437-exit-1-repro-not-observed": "active", "actor-packaging-638-exit-1-repro-not-observed": "active", "actor-humanize-57-exit-1-repro-not-observed": "active", "actor-humanize-122-exit-1-repro-not-observed": "active"}

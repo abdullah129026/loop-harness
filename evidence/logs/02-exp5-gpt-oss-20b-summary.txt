@@ -1,0 +1,23 @@
+Experiment 5 (referee off), openai/gpt-oss-20b
+run 902308c26b95  experiment 5  model openai/gpt-oss-20b  tier cheap  meter_visible False
+score 2/10  attempts 18  whole_run_tokens 16594  cap 35000  stopped None
+rule_learning {"proposed": 8, "already_covered": 1, "referee_cleared": 0, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 0, "probation_passed": 8, "probation_failed": 0, "probation_inconclusive": 0, "activated": 8, "wrongly_rejected": 0}
+
+pyflakes-744     attempt 1  exit_1:repro-not-observed  tokens 583
+pyflakes-744     attempt 2  exit_1:repro-not-observed  tokens 822
+pyflakes-764     attempt 1  exit_1:repro-not-observed  tokens 538
+pyflakes-764     attempt 2  exit_1:repro-not-observed  tokens 608
+pyflakes-834     attempt 1  exit_1:repro-not-observed  tokens 884
+pyflakes-834     attempt 2  exit_1:repro-not-observed  tokens 656
+pyupgrade-194    attempt 1  exit_1:repro-not-observed  tokens 766
+pyupgrade-194    attempt 2  exit_1:repro-not-observed  tokens 688
+pyupgrade-437    attempt 1  exit_1:repro-not-observed  tokens 803
+pyupgrade-437    attempt 2  exit_1:repro-not-observed  tokens 949
+packaging-638    attempt 1  exit_1:repro-not-observed  tokens 527
+packaging-638    attempt 2  exit_1:repro-not-observed  tokens 611
+humanize-17      attempt 1  PASS  tokens 549
+humanize-57      attempt 1  exit_1:repro-not-observed  tokens 520
+humanize-57      attempt 2  exit_1:repro-not-observed  tokens 692
+humanize-62      attempt 1  PASS  tokens 571
+humanize-122     attempt 1  exit_1:repro-not-observed  tokens 675
+humanize-122     attempt 2  exit_1:repro-not-observed  tokens 655

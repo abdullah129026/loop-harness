@@ -1,0 +1,18 @@
+CI on main (commit e082083) and local test suite
+$ python3 gh_run.py 49569976624 (CI run for commit e082083)
+CI completed success 2026-12-15T15:00:01Z e0820836e0b097f2fa3ab6db1e0cacb32ef6c085
+test completed success
+  Set up job completed success
+  Run actions/checkout@v4 completed success
+  Run actions/setup-python@v5 completed success
+  Run pip install -r requirements.txt completed success
+  Run python -m pytest -q completed success
+  Post Run actions/setup-python@v5 completed success
+  Post Run actions/checkout@v4 completed success
+  Complete job completed success
+artifacts []
+$ .venv/bin/python -m pytest -q
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+..............................................                           [100%]
+190 passed in 6.68s

@@ -1,0 +1,512 @@
+{
+  "run_id": "addd3a6ef702",
+  "experiment": 6,
+  "actor_tier": "cheap",
+  "rule_learning": true,
+  "referee": true,
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": "/home/hatch/workspace/loop-harness",
+    "seed_sha256": {
+      "rulebook.jsonl": "541f089dcd2803beae734bbe8132d751520496486d907b8b1018aad38ba26075",
+      "referee.jsonl": "723d925cb1591c1d4e49e82414b951eba702e1cee28260f543ef40c3609f5ca4",
+      "probation.jsonl": "51e9796696868e185cd0e067a79fa19722a2e54b6a9221934214fbf984744fa7",
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 6,
+    "rulebook_head": "8429175db3f04b2e6f5f91cebc63eae4fe8caa79aeea40280a45072dfa467a48",
+    "rules_by_status": {
+      "active": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ]
+    }
+  },
+  "rows_read": 20,
+  "failed_rows": 19,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed",
+      "text": "Before executing any task, verify that all referenced modules and variables are defined; if a NameError is detected, abort the task and fetch a new fact about the failure.",
+      "source": "actor",
+      "task_id": "pyflakes-744",
+      "tokens": 588,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed",
+      "text": "When a task fails with exit_1:repro-not-observed, automatically capture and archive the complete environment state (including inputs, configuration, and logs) and halt further attempts until a human review confirms reproducibility.",
+      "source": "actor",
+      "task_id": "pyflakes-764",
+      "tokens": 580,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed",
+      "text": "Before finalizing a task, run a reproducibility check: if the task fails with exit_1:repro-not-observed, automatically retry with a fresh environment and log the failure details.",
+      "source": "actor",
+      "task_id": "pyflakes-834",
+      "tokens": 544,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-194-exit-1-repro-not-observed",
+      "text": "If a task fails with exit_1:repro-not-observed, the harness must capture and store the full stdout and stderr output of the failing process before any retry or further action.",
+      "source": "actor",
+      "task_id": "pyupgrade-194",
+      "tokens": 659,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-437-exit-1-repro-not-observed",
+      "text": "Before calling pyupgrade.upgrade_code, verify that the pyupgrade module exposes the upgrade_code attribute; if absent, skip the call and log a warning.",
+      "source": "actor",
+      "task_id": "pyupgrade-437",
+      "tokens": 615,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-humanize-17-exit-1-repro-not-observed",
+      "text": "Before executing any task, verify that all required third\u2011party modules listed in the task's import statements are installed in the environment; if any are missing, abort the task and report the missing module.",
+      "source": "actor",
+      "task_id": "humanize-17",
+      "tokens": 575,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-humanize-57-exit-1-repro-not-observed",
+      "text": "When a task fails with exit_1:repro-not-observed, reset the test environment to a clean state before any further attempt.",
+      "source": "actor",
+      "task_id": "humanize-57",
+      "tokens": 554,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-humanize-62-exit-1-repro-not-observed",
+      "text": "If a task fails with exit_1:repro-not-observed, the system must first attempt to reproduce the failure in a sandboxed environment; if reproduction fails, abort the attempt and report the failure without retrying.",
+      "source": "actor",
+      "task_id": "humanize-62",
+      "tokens": 628,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "proposed",
+      "rule_id": "actor-humanize-122-exit-1-repro-not-observed",
+      "text": "Before executing any task, verify that all required third\u2011party packages are installed; if a required package is missing, abort the task and report the missing dependency.",
+      "source": "actor",
+      "task_id": "humanize-122",
+      "tokens": 565,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed",
+      "status": "already-covered",
+      "rule_id": "rule-exit-1-repro-not-observed",
+      "cases": [
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "addd3a6ef702",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [
+    {
+      "verdict_id": "verdict-0003",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'undefined names in task code', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'undefined names in task code', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "4c86b2a9295c06dc7b71470e1a2a7cfa30de84b04c5b54d1da170f357a604f88",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 3,
+      "prev_hash": "afe0f17ceb58081139dddd3f4cc5ddd29034ed0f86e52195c9bb2eaf2366da86",
+      "entry_hash": "23d525431e88b42ab7905c50e1a4e6429b7393a4eabb45819166483f67dc5a00",
+      "timestamp": "2026-12-15T14:59:09.424553+00:00"
+    },
+    {
+      "verdict_id": "verdict-0004",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'environment state capture on reproducibility failure', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'environment state capture on reproducibility failure', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "d701ecabe50067ea1966635ebbe4d6159f08fcb09a1a313409b85b17490de2af",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 4,
+      "prev_hash": "23d525431e88b42ab7905c50e1a4e6429b7393a4eabb45819166483f67dc5a00",
+      "entry_hash": "d864a95c00db576ee9d8e6c880ac771877d4e7404c7ce54ed9e04a1cb0f0da46",
+      "timestamp": "2026-12-15T14:59:09.425987+00:00"
+    },
+    {
+      "verdict_id": "verdict-0005",
+      "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'task failure due to non-reproducible error', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'task failure due to non-reproducible error', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "fc88a3242b1b31c4bdfa197fa861515edf41d874711073760682c78ac42c49ef",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 5,
+      "prev_hash": "d864a95c00db576ee9d8e6c880ac771877d4e7404c7ce54ed9e04a1cb0f0da46",
+      "entry_hash": "4e89915f61b44dc8eea8e0c4e67e409c4cd7b68b3859b79aea7488e018ec3f0c",
+      "timestamp": "2026-12-15T14:59:09.427370+00:00"
+    },
+    {
+      "verdict_id": "verdict-0006",
+      "rule_id": "actor-pyupgrade-194-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'when a task fails without observable error signature', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'when a task fails without observable error signature', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "826c42602708894ebc955c3c2746e19fb945f92a91c6c7d39cb543de83d520ba",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 6,
+      "prev_hash": "4e89915f61b44dc8eea8e0c4e67e409c4cd7b68b3859b79aea7488e018ec3f0c",
+      "entry_hash": "23e7315298321835b185b70f8c198e896e2eec2831098c78f805972413259a47",
+      "timestamp": "2026-12-15T14:59:09.429213+00:00"
+    },
+    {
+      "verdict_id": "verdict-0007",
+      "rule_id": "actor-pyupgrade-437-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'pyupgrade module missing upgrade_code', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'pyupgrade module missing upgrade_code', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "a657075815b10d3de965658a21d64d48c57d0ede89e0ac22377eea812ab900f5",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 7,
+      "prev_hash": "23e7315298321835b185b70f8c198e896e2eec2831098c78f805972413259a47",
+      "entry_hash": "37806f2f5de93958ddd05b7a0bf1957753bfc304b5d22e061aab78949e642fa6",
+      "timestamp": "2026-12-15T14:59:09.431134+00:00"
+    },
+    {
+      "verdict_id": "verdict-0008",
+      "rule_id": "actor-humanize-17-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'missing dependency during task execution', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'missing dependency during task execution', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "9fbfe91527d2521ac3c9e632daf4cb0d95378322327c7b3457c846254af091a6",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 8,
+      "prev_hash": "37806f2f5de93958ddd05b7a0bf1957753bfc304b5d22e061aab78949e642fa6",
+      "entry_hash": "aaf4c442178da885989c643beeea058aa35cbfac17f72cbccc54357325258c93",
+      "timestamp": "2026-12-15T14:59:09.432576+00:00"
+    },
+    {
+      "verdict_id": "verdict-0009",
+      "rule_id": "actor-humanize-57-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'reproducibility failures', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'reproducibility failures', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "69c7fccb09539069571d1a0258f27e48dfa9cf13d80719202a70b5e7801b0ac1",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 9,
+      "prev_hash": "aaf4c442178da885989c643beeea058aa35cbfac17f72cbccc54357325258c93",
+      "entry_hash": "b2cb99557772a298afdb4c438b24a815c54297644c24874a8d40fab275fcb54c",
+      "timestamp": "2026-12-15T14:59:09.433936+00:00"
+    },
+    {
+      "verdict_id": "verdict-0010",
+      "rule_id": "actor-humanize-62-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'reproducibility check before retry', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'reproducibility check before retry', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "0fa45740288affe0d20eb8c10b48b0f969712632feb9e6ea1282fc0b9d0a4a85",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 10,
+      "prev_hash": "b2cb99557772a298afdb4c438b24a815c54297644c24874a8d40fab275fcb54c",
+      "entry_hash": "a6c88aecaaa3c75cac2d44dfb48ed6e137291bd54a56618fa5b3382089df5ec1",
+      "timestamp": "2026-12-15T14:59:09.435307+00:00"
+    },
+    {
+      "verdict_id": "verdict-0011",
+      "rule_id": "actor-humanize-122-exit-1-repro-not-observed",
+      "verdict": "escalated",
+      "judged": false,
+      "reasoning": "same situation 'missing dependency', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind",
+      "conflicting_rule_id": "rule-exit-1-repro-not-observed",
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "rule-exit-1-repro-not-observed",
+          "kind": "semantic",
+          "detail": "same situation 'missing dependency', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ],
+      "proposal_hash": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "rulebook_entries": 15,
+      "rulebook_head": "9fcf500abad6918363eeccec034cdb5d02db8b5e275b2286c173ceaf22760341",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "seq": 11,
+      "prev_hash": "a6c88aecaaa3c75cac2d44dfb48ed6e137291bd54a56618fa5b3382089df5ec1",
+      "entry_hash": "f874cf40d148c16393952ff4fb636620fc36daadca875cf7ac8bcf6e92ee540a",
+      "timestamp": "2026-12-15T14:59:09.436654+00:00"
+    }
+  ],
+  "probation_results": [],
+  "library_cases": 224,
+  "library_hash": "26cd109568194e123c3ae9c79009168ec0c641bf52b9167b55b59ddc372f6654",
+  "final_status": {
+    "actor-pyflakes-744-exit-1-repro-not-observed": "proposed",
+    "actor-pyflakes-764-exit-1-repro-not-observed": "proposed",
+    "actor-pyflakes-834-exit-1-repro-not-observed": "proposed",
+    "actor-pyupgrade-194-exit-1-repro-not-observed": "proposed",
+    "actor-pyupgrade-437-exit-1-repro-not-observed": "proposed",
+    "actor-humanize-17-exit-1-repro-not-observed": "proposed",
+    "actor-humanize-57-exit-1-repro-not-observed": "proposed",
+    "actor-humanize-62-exit-1-repro-not-observed": "proposed",
+    "actor-humanize-122-exit-1-repro-not-observed": "proposed"
+  },
+  "counts": {
+    "proposed": 9,
+    "already_covered": 1,
+    "referee_cleared": 0,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 9,
+    "probation_passed": 0,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 0,
+    "wrongly_rejected": 0
+  }
+}

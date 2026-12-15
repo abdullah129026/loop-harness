@@ -1,0 +1,53 @@
+{
+  "run_id": "c89560872a8f",
+  "task_set_version": "patchpilot-v1",
+  "config": {
+    "experiment": 6,
+    "governor": true,
+    "memory": true,
+    "feedback_loop": true,
+    "model": "allam-2-7b",
+    "actor_tier": "cheap",
+    "meter_visible": false,
+    "rule_learning": true,
+    "referee": true,
+    "judged_rule_learning": false,
+    "max_attempts_per_task": 3,
+    "max_tokens_per_task": null,
+    "max_time_s_per_task": null,
+    "actor_command": [
+      "/home/hatch/workspace/loop-harness/.venv/bin/python",
+      "/home/hatch/workspace/loop-harness-actor/groq_actor.py"
+    ],
+    "max_tokens_per_run": 30000,
+    "executor": "actions"
+  },
+  "tasks": 10,
+  "tasks_attempted": 10,
+  "passed": 0,
+  "score": "0/10",
+  "attempts": 20,
+  "actor_proposal_tokens": 4711,
+  "whole_run_tokens": 16141,
+  "max_tokens_per_run": 30000,
+  "stopped_reason": null,
+  "stop_rule_firings": 10,
+  "promotions": 0,
+  "rule_learning": {
+    "proposed": 9,
+    "already_covered": 1,
+    "referee_cleared": 0,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 9,
+    "probation_passed": 0,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 0,
+    "wrongly_rejected": 0
+  },
+  "total_wall_time_s": 341.055,
+  "total_tokens": 11430,
+  "total_cost_estimated": 0.0,
+  "cost_basis": "no model calls in Day 1 scaffold"
+}

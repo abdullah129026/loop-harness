@@ -1,0 +1,10 @@
+{"task_id": "pyflakes-744", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-764", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-194", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-437", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "packaging-638", "outcome": "passed", "attempts_used": 2, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": {"task_id": "packaging-638", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed: Imported packaging.version and parsed None to trigger the TypeError"}}
+{"task_id": "humanize-17", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-57", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-62", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-122", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}

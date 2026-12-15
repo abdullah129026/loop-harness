@@ -1,0 +1,28 @@
+# Evidence index
+
+Paper evidence lives in this repo, not in screenshots on one machine.
+Each figure below is an image rendered from the exact log text beside
+it in `logs/` (terminal screenshots are impractical in the build
+environment, so the log text itself is rendered; nothing is staged or
+retyped). The raw records behind every figure are the run dirs in
+`runs/`, reproducible from their own files.
+
+Results write-up: `results/referee-pricing-real-actor-2026-12-15.md`.
+
+| Figure | Shows | Image | Exact log text | Raw record |
+|---|---|---|---|---|
+| 1 | Experiment 6 (referee on), gpt-oss-20b: 1/10, 20 attempts, 17,904 tokens, 9 escalated, 0 activated | `01-exp6-gpt-oss-20b-summary.png` | `logs/01-exp6-gpt-oss-20b-summary.txt` | `runs/addd3a6ef702/` |
+| 2 | Experiment 5 (referee off), gpt-oss-20b: 2/10, 18 attempts, 16,594 tokens, 8 activated | `02-exp5-gpt-oss-20b-summary.png` | `logs/02-exp5-gpt-oss-20b-summary.txt` | `runs/902308c26b95/` |
+| 3 | Referee verdicts on the 9 actor proposals, experiment 6: all escalated, reasoning recorded | `03-exp6-referee-verdicts.png` | `logs/03-exp6-referee-verdicts.txt` | `runs/addd3a6ef702/rule_learning.json`, `referee.jsonl` in run dir |
+| 4 | Probation replay and activation, experiment 5: 8 passed, 8 activated, 0 wrongly rejected | `04-exp5-probation-activated.png` | `logs/04-exp5-probation-activated.txt` | `runs/902308c26b95/rule_learning.json`, `probation.jsonl` in run dir |
+| 5 | Experiment 6 weaker arm, allam-2-7b: 0/10, 20 attempts, 16,141 tokens, 9 escalated | `05-exp6-allam-2-7b-summary.png` | `logs/05-exp6-allam-2-7b-summary.txt` | `runs/c89560872a8f/` |
+| 6 | Green CI on main (commit e082083) and the local test suite | `06-ci-and-tests.png` | `logs/06-ci-and-tests.txt` | GitHub Actions run 49569976624 |
+
+Interrupted runs are also in `runs/` and named in the results
+write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run
+race, fixed in e082083), `3f81d9172676` (provider HTTP 400 on
+reasoning parameters, zero tokens).
+
+No image or log here contains a credential: the harness holds no
+provider key, and every figure was checked for secret material
+before pushing.

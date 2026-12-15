@@ -1,0 +1,10 @@
+{"task_id": "pyflakes-744", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-764", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "failed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-194", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-437", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "packaging-638", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-17", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-57", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-62", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-122", "outcome": "not_run", "attempts_used": 0, "stop_rule_fired": false, "budget_reason": "tokens", "governor_enabled": true, "promotion": null}

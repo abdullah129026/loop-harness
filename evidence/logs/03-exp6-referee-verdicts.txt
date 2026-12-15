@@ -1,0 +1,49 @@
+Referee verdicts, experiment 6
+run addd3a6ef702  counts {"proposed": 9, "already_covered": 1, "referee_cleared": 0, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 9, "probation_passed": 0, "probation_failed": 0, "probation_inconclusive": 0, "activated": 0, "wrongly_rejected": 0}
+
+actor-pyflakes-744-exit-1-repro-not-observed
+  proposal: Before executing any task, verify that all referenced modules and variables are defined; if a NameError is detected, abort the task and fetch a new fact about the failure.
+  verdict: escalated  judged: False
+  reasoning: same situation 'undefined names in task code', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-pyflakes-764-exit-1-repro-not-observed
+  proposal: When a task fails with exit_1:repro-not-observed, automatically capture and archive the complete environment state (including inputs, configuration, and logs) and halt further attempts until a human review confirms reproducibility.
+  verdict: escalated  judged: False
+  reasoning: same situation 'environment state capture on reproducibility failure', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-pyflakes-834-exit-1-repro-not-observed
+  proposal: Before finalizing a task, run a reproducibility check: if the task fails with exit_1:repro-not-observed, automatically retry with a fresh environment and log the failure details.
+  verdict: escalated  judged: False
+  reasoning: same situation 'task failure due to non-reproducible error', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-pyupgrade-194-exit-1-repro-not-observed
+  proposal: If a task fails with exit_1:repro-not-observed, the harness must capture and store the full stdout and stderr output of the failing process before any retry or further action.
+  verdict: escalated  judged: False
+  reasoning: same situation 'when a task fails without observable error signature', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-pyupgrade-437-exit-1-repro-not-observed
+  proposal: Before calling pyupgrade.upgrade_code, verify that the pyupgrade module exposes the upgrade_code attribute; if absent, skip the call and log a warning.
+  verdict: escalated  judged: False
+  reasoning: same situation 'pyupgrade module missing upgrade_code', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-humanize-17-exit-1-repro-not-observed
+  proposal: Before executing any task, verify that all required third‑party modules listed in the task's import statements are installed in the environment; if any are missing, abort the task and report the missing module.
+  verdict: escalated  judged: False
+  reasoning: same situation 'missing dependency during task execution', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-humanize-57-exit-1-repro-not-observed
+  proposal: When a task fails with exit_1:repro-not-observed, reset the test environment to a clean state before any further attempt.
+  verdict: escalated  judged: False
+  reasoning: same situation 'reproducibility failures', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-humanize-62-exit-1-repro-not-observed
+  proposal: If a task fails with exit_1:repro-not-observed, the system must first attempt to reproduce the failure in a sandboxed environment; if reproduction fails, abort the attempt and report the failure without retrying.
+  verdict: escalated  judged: False
+  reasoning: same situation 'reproducibility check before retry', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+actor-humanize-122-exit-1-repro-not-observed
+  proposal: Before executing any task, verify that all required third‑party packages are installed; if a required package is missing, abort the task and report the missing dependency.
+  verdict: escalated  judged: False
+  reasoning: same situation 'missing dependency', different actions: compatible or conflicting is a semantic question; no judged referee is configured for the semantic remainder, so this escalates instead of clearing blind
+
+final_status {"actor-pyflakes-744-exit-1-repro-not-observed": "proposed", "actor-pyflakes-764-exit-1-repro-not-observed": "proposed", "actor-pyflakes-834-exit-1-repro-not-observed": "proposed", "actor-pyupgrade-194-exit-1-repro-not-observed": "proposed", "actor-pyupgrade-437-exit-1-repro-not-observed": "proposed", "actor-humanize-17-exit-1-repro-not-observed": "proposed", "actor-humanize-57-exit-1-repro-not-observed": "proposed", "actor-humanize-62-exit-1-repro-not-observed": "proposed", "actor-humanize-122-exit-1-repro-not-observed": "proposed"}

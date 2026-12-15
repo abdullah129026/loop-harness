@@ -297,6 +297,13 @@ call and its authentication, however the operator stores it.
   `actor_proposal_tokens` and the cap. `model` and `actor_tier` are on
   every row's config, so results report per tier, never blended.
 
+First pricing runs (2026-12-15) are written up in
+`results/referee-pricing-real-actor-2026-12-15.md`, with figures and
+exact log text indexed in `evidence/README.md`: experiment 6
+(referee on) escalated 9/9 actor proposals and activated none,
+experiment 5 (referee off) activated 8/8 after probation, scores
+1/10 and 2/10 against the placeholder's 10/10.
+
 Example config (the command is the operator's own wrapper):
 
 ```json
