@@ -302,7 +302,11 @@ First pricing runs (2026-12-15) are written up in
 exact log text indexed in `evidence/README.md`: experiment 6
 (referee on) escalated 9/9 actor proposals and activated none,
 experiment 5 (referee off) activated 8/8 after probation, scores
-1/10 and 2/10 against the placeholder's 10/10.
+1/10 and 2/10 against the placeholder's 10/10. Judged-referee runs
+(2026-12-16) are in `results/referee-pricing-judged-referee-2026-12-16.md`:
+experiment 6 with a model judge scored 3/10, cleared 6 proposals,
+rejected 1, escalated 0, at 5,751 judge tokens; experiment 5 with
+finer signatures scored 4/10. Figures 7-9 in `evidence/README.md`.
 
 Example config (the command is the operator's own wrapper):
 
@@ -310,6 +314,46 @@ Example config (the command is the operator's own wrapper):
 {"experiment": 6, "executor": "actions",
  "actor_command": ["python3", "/path/to/my_actor.py"],
  "model": "openai/gpt-oss-20b", "actor_tier": "cheap",
+ "max_attempts_per_task": 3, "max_tokens_per_run": 45000}
+```
+
+## Judged referee (post Day 13)
+
+The 2026-12-15 runs escalated 18/18 actor proposals: every proposal
+scoped to the same condition as an active rule with a different action,
+which is the semantic remainder mechanical checks cannot settle. The
+judged referee (`loop_harness/model_referee.py`) is the same pluggable
+shape as the actor: `referee_command` reads one `judge_rule` JSON
+payload (proposed rule, full active rulebook, ladder) and replies with
+a verdict (`cleared`, `passage`, `rejected`, `escalated`), reasoning,
+any safe passages, and provider `usage.total_tokens`. Mechanical
+finals (safety, same-priority, uncovered pair, duplicate, ladder
+rejection) never reach the judge. It fails closed: judge error,
+timeout, unparseable or invalid verdict, rate limit, or a whole-run
+budget under the judge reserve all escalate, never clear. Every judged
+verdict record carries `judge_model`, `judge_tokens` and the rationale,
+and judge tokens count into `max_tokens_per_run` and
+`summary.json`'s `whole_run_tokens` (`judged_referee_tokens` broken
+out). Without `referee_command` the semantic remainder still escalates.
+
+Failure signatures also gained a mode suffix after 2026-12-15:
+`exit_1:repro-not-observed:<mode>` where mode is one of
+`actor-call-failed`, `actor-no-code`, `actor-invalid-code`,
+`signature-literal`, `wrong-exception`, `clean-exit`,
+`executed-no-signature`. One flat signature had collapsed all of those,
+flattening the stop rule, the judge and probation replay. The referee
+treats a refined signature as overlapping its parent, so an active
+parent-scoped rule still sends refined proposals to the semantic
+remainder instead of clearing them as disjoint.
+
+Example judged config (same wrapper can serve both commands):
+
+```json
+{"experiment": 6, "executor": "actions",
+ "actor_command": ["python3", "/path/to/my_actor.py"],
+ "referee_command": ["python3", "/path/to/my_actor.py"],
+ "model": "openai/gpt-oss-20b", "referee_model": "openai/gpt-oss-20b",
+ "actor_tier": "cheap",
  "max_attempts_per_task": 3, "max_tokens_per_run": 45000}
 ```
 

@@ -125,15 +125,20 @@ def test_judged_referee_cannot_override_mechanical_final(tmp_path):
     assert calls == []
 
 
-def test_bad_judged_verdict_is_refused(tmp_path):
+def test_bad_judged_verdict_fails_closed(tmp_path):
+    # A passage with no safe passage is invalid; the referee escalates
+    # to the human instead of shipping it or crashing the run.
     book = _semantic_case(tmp_path)
-    with pytest.raises(ValueError, match="safe passage"):
-        review(book, Ladder(SHIPPED_LADDER),
-               VerdictStore(tmp_path / "referee.jsonl"), "rule-log-failure",
-               judged_referee=lambda *a: {
-                   "verdict": "passage", "reasoning": "trust me",
-                   "conflicting_rule_id": "rule-fetch-fact",
-                   "safe_passages": []})
+    verdict = review(book, Ladder(SHIPPED_LADDER),
+                     VerdictStore(tmp_path / "referee.jsonl"),
+                     "rule-log-failure",
+                     judged_referee=lambda *a: {
+                         "verdict": "passage", "reasoning": "trust me",
+                         "conflicting_rule_id": "rule-fetch-fact",
+                         "safe_passages": []})
+    assert verdict.verdict == "escalated"
+    assert verdict.judged is True
+    assert "judged referee failed" in verdict.reasoning
     assert book.current("rule-log-failure").status == "proposed"
 
 

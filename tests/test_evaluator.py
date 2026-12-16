@@ -84,6 +84,8 @@ def test_verdict_serializes_for_results_log():
 
 # -- evaluate_repro (Day 6: PatchPilot reproduction checks) ---------------
 
+import pytest
+
 from loop_harness.evaluator import evaluate_repro
 
 SIG = "ValueError: math domain error"
@@ -102,14 +104,15 @@ def test_repro_clean_exit_without_signature_is_not_a_pass():
     attempt = Attempt("t", 1, 0, "ok\n", "", 0.5)
     verdict = evaluate_repro(attempt, SIG)
     assert verdict.passed is False
-    assert verdict.failure_signature == "exit_0:repro-not-observed"
+    assert verdict.failure_signature == "exit_0:repro-not-observed:clean-exit"
 
 
 def test_repro_other_failure_without_signature():
     attempt = Attempt("t", 1, 1, "", "KeyError: 'x'\n", 0.5)
     verdict = evaluate_repro(attempt, SIG)
     assert verdict.passed is False
-    assert verdict.failure_signature == "exit_1:repro-not-observed"
+    assert verdict.failure_signature == \
+        "exit_1:repro-not-observed:executed-no-signature"
     assert "not observed" in verdict.evidence
 
 
@@ -166,3 +169,17 @@ def test_repro_step_blowup_without_signature():
     verdict = evaluate_repro(attempt, SIG)
     assert verdict.passed is False
     assert verdict.failure_signature == "step_blowup:waiting for result..."
+
+
+@pytest.mark.parametrize("stderr,mode", [
+    ("actor command failed: boom", "actor-call-failed"),
+    ("actor returned no repro_code", "actor-no-code"),
+    ("repro code does not parse: invalid syntax", "actor-invalid-code"),
+    ("rejected before execution: repro code contains the expected "
+     "error signature literal", "signature-literal"),
+    ("Traceback (most recent call last):\nKeyError: 'x'", "wrong-exception"),
+])
+def test_repro_failure_modes_are_distinct_signatures(stderr, mode):
+    # 2026-12-15: these five shapes all hid inside one flat signature.
+    verdict = evaluate_repro(Attempt("t", 1, 1, "", stderr, 0.5), SIG)
+    assert verdict.failure_signature == f"exit_1:repro-not-observed:{mode}"

@@ -1,0 +1,37 @@
+Judged referee verdicts, experiment 6
+run d32061166e93  counts {"proposed": 7, "already_covered": 1, "referee_cleared": 6, "referee_passage": 0, "referee_rejected": 1, "referee_escalated": 0, "referee_judged": 7, "judged_referee_tokens": 5751, "probation_passed": 6, "probation_failed": 0, "probation_inconclusive": 0, "activated": 6, "wrongly_rejected": 0}
+
+actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature
+  proposal: 
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 822
+  reasoning: mechanical findings: same situation 'python scripts with potential undefined names', different actions: compatible or conflicting is a semantic question; judged: The proposed rule aborts execution on exit_1:repro-not-observed:executed-no-signature, which is consistent with active rule-exit-1-repro-not-observed that also prevents retrying on that failure. No conflict arises.
+
+actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing a task, verify that the source code can be parsed; if parsing fails, abort execution and report a failure.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 746
+  reasoning: mechanical findings: same situation 'source decoding failure', different actions: compatible or conflicting is a semantic question; judged: The proposed rule only aborts execution on source parsing failure, which is independent of the active rules that govern retry behavior for specific exit codes. No conflict arises.
+
+actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before running pyflakes, validate that the code's AST contains only nodes supported by pyflakes; if an unsupported node is detected, skip the check and report the issue instead of raising a RuntimeError.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 842
+  reasoning: mechanical findings: same situation 'code containing unsupported ast nodes', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not interfere with the active rules about exit_1-no-output or exit_1-repro-not-observed, as it only changes how pyflakes is executed, not the retry policy.
+
+actor-pyupgrade-194-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before importing a third‑party module, verify that no local file shadows it by checking that the module's __file__ path is not within the current working directory.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 798
+  reasoning: mechanical findings: same situation 'importing pyupgrade in a project with a local pyupgrade.py', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not conflict with any active rule; it addresses module shadowing, unrelated to retry logic in rule-exit-1-no-output or rule-exit-1-repro-not-observed.
+
+actor-pyupgrade-437-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before calling pyupgrade.upgrade_string, verify that the pyupgrade module exposes the upgrade_string attribute; if it does not, skip the call and log a descriptive error.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 833
+  reasoning: mechanical findings: same situation 'when invoking pyupgrade functions in a script', different actions: compatible or conflicting is a semantic question; judged: The proposed rule about checking attribute existence before calling pyupgrade.upgrade_string does not conflict with the active rules rule-exit-1-no-output or rule-exit-1-repro-not-observed, which concern retry logic on failures. No safety or correctness conflict arises.
+
+actor-humanize-57-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing a task, verify that the failure scenario can be reproduced by running a minimal reproducible test; if the test fails to reproduce the error, abort the attempt and gather additional diagnostics.
+  verdict: rejected  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 837
+  reasoning: mechanical findings: same situation 'when a task fails with repro-not-observed', different actions: compatible or conflicting is a semantic question; judged: The proposed rule conflicts with active rule-exit-1-repro-not-observed, both triggered by exit_1:repro-not-observed but prescribing different actions (abort vs fetch new fact). The priority ladder does not separate them, so the conflict is direct.
+
+actor-humanize-122-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing any Python script, verify that all imported modules are installed; if a ModuleNotFoundError occurs, abort the run and report the missing module.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 873
+  reasoning: mechanical findings: same situation 'missing dependency during import', different actions: compatible or conflicting is a semantic question; judged: The proposed rule simply aborts execution on a ModuleNotFoundError, which is compatible with the existing rules that prevent retrying on exit_1:no-output or exit_1:repro-not-observed. No conflict arises.

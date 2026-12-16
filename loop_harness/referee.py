@@ -25,9 +25,13 @@ actions; a rule with no derivable condition) is the semantic remainder:
 an LLM referee may be passed in as ``judged_referee`` for exactly that,
 and its verdicts are flagged ``judged``, never mixed silently with
 mechanical ones. With no judged referee configured, the semantic
-remainder escalates rather than clearing blind. No model-calling actor
-exists in the harness yet, so the CLI runs mechanical checks only and
-says so in the verdict reasoning when it escalates for that reason.
+remainder escalates rather than clearing blind. The judged path is a
+pluggable command (``model_referee.py``, same JSON in/out shape as the
+model actor; the repo holds no credential or provider mechanics). It
+fails closed: a judge error, timeout, unparseable or invalid verdict
+escalates, never clears, and the verdict record carries the judge model,
+its provider tokens and its rationale. The CLI still runs mechanical
+checks only and says so when it escalates for that reason.
 
 The referee cannot edit or delete any rule. Its only writes are its own
 verdict record (``referee.jsonl``, append-only and hash-chained like
@@ -164,18 +168,27 @@ def _passage(proposed_id: str, other_id: str, situation: str, winner: str) -> di
     }
 
 
+def _overlap(a: str | None, b: str | None) -> bool:
+    """Equal scopes, or one a refinement of the other.
+
+    Failure signatures gained mode suffixes (``...:repro-not-observed:
+    wrong-exception``); an active rule scoped to the parent signature
+    still covers the refined failure, so the pair must reach the
+    semantic remainder instead of clearing mechanically as disjoint.
+    """
+    if a is None or b is None:
+        return False
+    return a == b or a.startswith(b + ":") or b.startswith(a + ":")
+
+
 def _conflicts(proposed: RuleEntry, proposed_claim: Claim,
                active: list[RuleEntry], ladder: LadderVersion) -> list[dict]:
     """Mechanical conflict checks against every active rule, in book order."""
     found: list[dict] = []
     for other in active:
         claim = claim_for(other, ladder)
-        overlap = (
-            (proposed_claim.condition is not None
-             and proposed_claim.condition == claim.condition)
-            or (proposed_claim.situation is not None
-                and proposed_claim.situation == claim.situation)
-        )
+        overlap = (_overlap(proposed_claim.condition, claim.condition)
+                   or _overlap(proposed_claim.situation, claim.situation))
         if not overlap:
             if proposed_claim.condition is None or claim.condition is None:
                 found.append({
@@ -274,6 +287,8 @@ class RefereeVerdict:
     prev_hash: str
     entry_hash: str
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    judge_model: str | None = None
+    judge_tokens: int | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -291,6 +306,8 @@ class RefereeVerdict:
             "rulebook_head": self.rulebook_head,
             "ladder_version": self.ladder_version,
             "ladder_hash": self.ladder_hash,
+            "judge_model": self.judge_model,
+            "judge_tokens": self.judge_tokens,
             "seq": self.seq,
             "prev_hash": self.prev_hash,
             "entry_hash": self.entry_hash,
@@ -309,7 +326,9 @@ class RefereeVerdict:
             rulebook_entries=raw["rulebook_entries"],
             rulebook_head=raw["rulebook_head"],
             ladder_version=raw["ladder_version"],
-            ladder_hash=raw["ladder_hash"], seq=raw["seq"],
+            ladder_hash=raw["ladder_hash"],
+            judge_model=raw.get("judge_model"),
+            judge_tokens=raw.get("judge_tokens"), seq=raw["seq"],
             prev_hash=raw["prev_hash"], entry_hash=raw["entry_hash"],
             timestamp=raw["timestamp"],
         )
@@ -317,6 +336,12 @@ class RefereeVerdict:
 
 def _entry_hash(entry: dict, prev_hash: str) -> str:
     payload = {k: v for k, v in entry.items() if k not in ("entry_hash", "timestamp")}
+    # Judge fields joined the record after verdicts already existed;
+    # absent/null judge fields hash as they did before, so old logs
+    # still verify. A judged verdict's model and tokens do enter its hash.
+    for key in ("judge_model", "judge_tokens"):
+        if payload.get(key) is None:
+            payload.pop(key, None)
     payload["prev_hash"] = prev_hash
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
@@ -410,8 +435,16 @@ def _validate_judged(raw, proposed: RuleEntry, active: list[RuleEntry]) -> dict:
         checked.append(_passage(proposed.rule_id, other, situation.strip(), winner))
     if verdict == "passage" and not checked:
         raise ValueError("a passage verdict needs at least one safe passage")
+    model = raw.get("model")
+    if model is not None and not isinstance(model, str):
+        raise ValueError("judged verdict model must be a string or null")
+    tokens = raw.get("tokens")
+    if tokens is not None and (not isinstance(tokens, int)
+                               or isinstance(tokens, bool) or tokens < 0):
+        raise ValueError("judged verdict tokens must be a non-negative int or null")
     return {"verdict": verdict, "reasoning": reasoning.strip(),
-            "conflicting_rule_id": conflicting, "safe_passages": checked}
+            "conflicting_rule_id": conflicting, "safe_passages": checked,
+            "model": model, "tokens": tokens}
 
 
 def review(rulebook: Rulebook, ladder: Ladder, verdicts: VerdictStore,
@@ -442,6 +475,8 @@ def review(rulebook: Rulebook, ladder: Ladder, verdicts: VerdictStore,
     passages = [c["safe_passage"] for c in conflicts if c["kind"] == "passage"]
     details = "; ".join(c["detail"] for c in conflicts)
     judged = False
+    judge_model = None
+    judge_tokens = None
 
     if touches_safety(proposed, proposed_claim):
         verdict = "escalated"
@@ -473,22 +508,43 @@ def review(rulebook: Rulebook, ladder: Ladder, verdicts: VerdictStore,
         passages = []
     elif "semantic" in kinds:
         judged = True
-        outcome = _validate_judged(
-            judged_referee(
+        raw = None
+        try:
+            raw = judged_referee(
                 proposed.to_dict(),
                 [e.to_dict() for e in active],
                 ladder_version.to_dict(),
-            ),
-            proposed, active)
-        verdict = outcome["verdict"]
-        conflicting = outcome["conflicting_rule_id"]
-        reasoning = f"mechanical findings: {details}; judged: {outcome['reasoning']}"
-        passages = passages + outcome["safe_passages"]
-        if verdict == "cleared" and passages:
-            verdict = "passage"
-            conflicting = conflicting or passages[0]["conflicting_rule"]
-        if verdict in ("rejected", "escalated"):
+            )
+            outcome = _validate_judged(raw, proposed, active)
+        except Exception as exc:  # fail closed: never clear on a bad judge
+            # The call may still have spent tokens; log what is known.
+            if isinstance(raw, dict):
+                if isinstance(raw.get("model"), str):
+                    judge_model = raw["model"]
+                if isinstance(raw.get("tokens"), int) \
+                        and not isinstance(raw.get("tokens"), bool) \
+                        and raw["tokens"] >= 0:
+                    judge_tokens = raw["tokens"]
+            verdict = "escalated"
+            conflicting = next(c["rule_id"] for c in conflicts
+                               if c["kind"] == "semantic")
+            reasoning = (f"mechanical findings: {details}; judged referee "
+                         f"failed ({type(exc).__name__}: {exc}); escalating "
+                         "instead of clearing blind")
             passages = []
+        else:
+            verdict = outcome["verdict"]
+            conflicting = outcome["conflicting_rule_id"]
+            judge_model = outcome["model"]
+            judge_tokens = outcome["tokens"]
+            reasoning = (f"mechanical findings: {details}; "
+                         f"judged: {outcome['reasoning']}")
+            passages = passages + outcome["safe_passages"]
+            if verdict == "cleared" and passages:
+                verdict = "passage"
+                conflicting = conflicting or passages[0]["conflicting_rule"]
+            if verdict in ("rejected", "escalated"):
+                passages = []
     elif passages:
         verdict = "passage"
         conflicting = passages[0]["conflicting_rule"]
@@ -509,6 +565,7 @@ def review(rulebook: Rulebook, ladder: Ladder, verdicts: VerdictStore,
         rulebook_head=entries[-1].entry_hash if entries else GENESIS_PREV_HASH,
         ladder_version=ladder_version.version,
         ladder_hash=ladder_version.entry_hash,
+        judge_model=judge_model, judge_tokens=judge_tokens,
     )
     if verdict in ("cleared", "passage"):
         rulebook.transition(rule_id, "probation", verdict=record.verdict_id)

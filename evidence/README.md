@@ -7,7 +7,9 @@ environment, so the log text itself is rendered; nothing is staged or
 retyped). The raw records behind every figure are the run dirs in
 `runs/`, reproducible from their own files.
 
-Results write-up: `results/referee-pricing-real-actor-2026-12-15.md`.
+Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
+(figures 1-6) and `results/referee-pricing-judged-referee-2026-12-16.md`
+(figures 7-9).
 
 | Figure | Shows | Image | Exact log text | Raw record |
 |---|---|---|---|---|
@@ -17,6 +19,10 @@ Results write-up: `results/referee-pricing-real-actor-2026-12-15.md`.
 | 4 | Probation replay and activation, experiment 5: 8 passed, 8 activated, 0 wrongly rejected | `04-exp5-probation-activated.png` | `logs/04-exp5-probation-activated.txt` | `runs/902308c26b95/rule_learning.json`, `probation.jsonl` in run dir |
 | 5 | Experiment 6 weaker arm, allam-2-7b: 0/10, 20 attempts, 16,141 tokens, 9 escalated | `05-exp6-allam-2-7b-summary.png` | `logs/05-exp6-allam-2-7b-summary.txt` | `runs/c89560872a8f/` |
 | 6 | Green CI on main (commit e082083) and the local test suite | `06-ci-and-tests.png` | `logs/06-ci-and-tests.txt` | GitHub Actions run 49569976624 |
+
+| 7 | Experiment 6 (judged referee on), gpt-oss-20b actor+judge: 3/10, 18 attempts, 21,804 tokens, 6 cleared, 1 rejected, 0 escalated, 6 activated | `07-exp6-judged-gpt-oss-20b-summary.png` | `logs/07-exp6-judged-gpt-oss-20b-summary.txt` | `runs/d32061166e93/` |
+| 8 | Judged referee verdicts on the 7 actor proposals, experiment 6: 6 cleared, 1 rejected (humanize-57), judge model/tokens/rationale per verdict | `08-exp6-judged-referee-verdicts.png` | `logs/08-exp6-judged-referee-verdicts.txt` | `runs/d32061166e93/rule_learning.json`, `referee.jsonl` in run dir |
+| 9 | Experiment 5 (referee off, finer signatures), gpt-oss-20b: 4/10, 18 attempts, 15,897 tokens, 6 activated | `09-exp5-finer-signatures-summary.png` | `logs/09-exp5-finer-signatures-summary.txt` | `runs/3a68eaf3d341/` |
 
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run

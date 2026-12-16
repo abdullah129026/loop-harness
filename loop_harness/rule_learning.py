@@ -40,6 +40,7 @@ import shutil
 from pathlib import Path
 
 from . import judge, probation, referee
+from .model_referee import CommandJudgedReferee
 from .governor import Governor
 from .ladder import Ladder
 from .probation import ProbationStore, load_library
@@ -68,7 +69,8 @@ def _rules_by_status(book: Rulebook) -> dict[str, list[str]]:
 
 def run_rule_learning(run_dir: str | Path, config: dict,
                       seed_dir: str | Path = ".",
-                      library_dirs: list[str | Path] | None = None) -> dict:
+                      library_dirs: list[str | Path] | None = None,
+                      budget_remaining=None) -> dict:
     """Run judge -> referee/skip -> probation for one finished run.
 
     ``seed_dir`` holds the committed rule logs to copy in as the
@@ -137,12 +139,19 @@ def run_rule_learning(run_dir: str | Path, config: dict,
                     if p["status"] == "proposed"]
 
     verdicts: list[dict] = []
+    judged_referee = None
     if config.get("referee", False):
         ladder = Ladder(run_dir / "ladder.jsonl")
         store = VerdictStore(run_dir / "referee.jsonl")
+        if config.get("referee_command"):
+            judged_referee = CommandJudgedReferee(
+                config["referee_command"],
+                model=config.get("referee_model"),
+                budget_remaining=budget_remaining)
         for rule_id in proposed_ids:
-            verdicts.append(
-                referee.review(book, ladder, store, rule_id).to_dict())
+            verdicts.append(referee.review(
+                book, ladder, store, rule_id,
+                judged_referee=judged_referee).to_dict())
     else:
         # Referee off: straight to probation, no verdict record. The
         # transition carries verdict=None; the report says why.
@@ -175,6 +184,11 @@ def run_rule_learning(run_dir: str | Path, config: dict,
         "actor_tier": config.get("actor_tier"),
         "rule_learning": True,
         "referee": bool(config.get("referee", False)),
+        "judged_referee": (
+            {"model": config.get("referee_model"),
+             "calls": judged_referee.calls,
+             "tokens": judged_referee.total_tokens}
+            if judged_referee is not None else None),
         "judged_rule_learning": bool(
             config.get("judged_rule_learning", False)),
         "starting_state": starting_state,
@@ -200,6 +214,9 @@ def run_rule_learning(run_dir: str | Path, config: dict,
                 1 for v in verdicts if v["verdict"] == "rejected"),
             "referee_escalated": sum(
                 1 for v in verdicts if v["verdict"] == "escalated"),
+            "referee_judged": sum(1 for v in verdicts if v["judged"]),
+            "judged_referee_tokens": (
+                judged_referee.total_tokens if judged_referee else 0),
             "probation_passed": sum(
                 1 for r in probation_results if r["outcome"] == "passed"),
             "probation_failed": sum(

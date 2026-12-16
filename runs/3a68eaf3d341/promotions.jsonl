@@ -1,0 +1,2 @@
+{"task_id": "packaging-638", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: Attempted to parse None as a version, which triggers the expected TypeError in the buggy packaging library."}
+{"task_id": "humanize-62", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: I passed a NaN value to humanize.naturaldelta to trigger the conversion error."}

@@ -87,7 +87,7 @@ def test_actions_executor_clean_exit_without_signature_fails(tmp_path):
         TS(task_set.version, [task]), config={"executor": "actions"},
         runs_dir=tmp_path / "runs", actions_client=fake)
     assert rows[0].passed is False
-    assert rows[0].failure_signature == "exit_0:repro-not-observed"
+    assert rows[0].failure_signature == "exit_0:repro-not-observed:clean-exit"
 
 
 def test_actions_executor_refuses_plain_tasks(tmp_path):

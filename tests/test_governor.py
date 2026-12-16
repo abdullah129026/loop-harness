@@ -41,7 +41,8 @@ def test_resolve_config_canonical_experiments():
         "judged_rule_learning": False,
         "max_attempts_per_task": 1,
         "max_tokens_per_task": None, "max_time_s_per_task": None,
-        "actor_command": None, "max_tokens_per_run": None,
+        "actor_command": None, "referee_command": None,
+        "referee_model": None, "max_tokens_per_run": None,
         "executor": "local",
     }
     exp2 = resolve_config({"experiment": 2})

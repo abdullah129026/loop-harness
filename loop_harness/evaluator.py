@@ -176,6 +176,11 @@ def evaluate_repro(attempt: Attempt, error_signature: str) -> Verdict:
     that the Docker reproduction really happened, not just a clean exit.
     A signature that never appears fails as `repro-not-observed`, even on
     exit 0, so a fixed repo or a swallowed error can never score a pass.
+    The signature carries a failure-mode suffix (2026-12-15 evidence: one
+    flat signature collapsed actor no-code, invalid code, signature-literal
+    rejection, call failure, wrong-exception and clean execution into one
+    bucket, flattening the stop rule, judge and probation). Modes are
+    mechanical, from markers the actor/executor already record.
     """
     if attempt.timed_out:
         return Verdict(
@@ -202,7 +207,26 @@ def evaluate_repro(attempt: Attempt, error_signature: str) -> Verdict:
         passed=False,
         failure_signature=(
             step_blowup_signature(attempt.stdout, attempt.stderr)
-            or f"exit_{attempt.exit_code}:repro-not-observed"
+            or f"exit_{attempt.exit_code}:repro-not-observed:"
+               f"{_repro_failure_mode(attempt)}"
         ),
         evidence=evidence,
     )
+
+
+def _repro_failure_mode(attempt: Attempt) -> str:
+    """Which distinct failure hid inside repro-not-observed. Mechanical."""
+    err = attempt.stderr
+    if "actor command failed" in err:
+        return "actor-call-failed"
+    if "actor returned no repro_code" in err:
+        return "actor-no-code"
+    if "repro code does not parse" in err or "repro_code over" in err:
+        return "actor-invalid-code"
+    if "contains the expected error signature literal" in err:
+        return "signature-literal"
+    if "Traceback (most recent call last)" in err:
+        return "wrong-exception"
+    if attempt.exit_code == 0:
+        return "clean-exit"
+    return "executed-no-signature"

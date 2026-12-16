@@ -1,0 +1,23 @@
+Experiment 6 (judged referee on), openai/gpt-oss-20b actor+judge
+run d32061166e93  experiment 6  model openai/gpt-oss-20b  tier cheap  meter_visible False
+score 3/10  attempts 18  whole_run_tokens 21804  cap 40000  stopped None
+rule_learning {"proposed": 7, "already_covered": 1, "referee_cleared": 6, "referee_passage": 0, "referee_rejected": 1, "referee_escalated": 0, "referee_judged": 7, "judged_referee_tokens": 5751, "probation_passed": 6, "probation_failed": 0, "probation_inconclusive": 0, "activated": 6, "wrongly_rejected": 0}
+
+pyflakes-744     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 579
+pyflakes-744     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 729
+pyflakes-764     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 632
+pyflakes-764     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 602
+pyflakes-834     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 741
+pyflakes-834     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 774
+pyupgrade-194    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 588
+pyupgrade-194    attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 698
+pyupgrade-437    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 682
+pyupgrade-437    attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 691
+packaging-638    attempt 1  PASS  tokens 557
+humanize-17      attempt 1  PASS  tokens 649
+humanize-57      attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 596
+humanize-57      attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 735
+humanize-62      attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 540
+humanize-62      attempt 2  PASS  tokens 589
+humanize-122     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 740
+humanize-122     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 603

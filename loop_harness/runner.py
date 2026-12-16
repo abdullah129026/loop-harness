@@ -305,7 +305,8 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         # already carries its learning counts.
         report = run_rule_learning(
             run_dir(runs_dir, run_id), config, seed_dir=rule_seed_dir,
-            library_dirs=learning_library_dirs)
+            library_dirs=learning_library_dirs,
+            budget_remaining=budget_remaining)
         learning_counts = report["counts"]
     write_summary(
         runs_dir, run_id, task_set.version, config, rows,
@@ -314,6 +315,8 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
         rule_learning=learning_counts,
         tasks_total=len(task_set),
         actor_proposal_tokens=proposal_tokens,
+        judged_referee_tokens=(learning_counts or {}).get(
+            "judged_referee_tokens", 0),
         stopped_reason=stopped_reason,
     )
     return run_id, rows

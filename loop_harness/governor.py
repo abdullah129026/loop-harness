@@ -73,6 +73,12 @@ DEFAULT_CONFIG: dict = {
     # (FreeHand 0.9: whole-run caps only, never per-step), enforced by
     # the runner from provider usage across attempts and rule proposals.
     "actor_command": None,
+    # Judged referee (post Day 13): same pluggable-command shape as the
+    # actor, for the referee's semantic remainder only. None keeps the
+    # mechanical referee, whose semantic remainder escalates. Judge
+    # tokens count into max_tokens_per_run like every other call.
+    "referee_command": None,
+    "referee_model": None,
     "max_tokens_per_run": None,
     # Where attempts execute: "local" (subprocess on this machine) or
     # "actions" (a fresh GitHub Actions runner per attempt, Day 6).
@@ -131,12 +137,13 @@ def resolve_config(raw: dict | None = None) -> dict:
         value = raw.get(switch, DEFAULT_CONFIG[switch])
         if not isinstance(value, bool):
             raise ValueError(f"{switch} must be true or false, got {value!r}")
-    actor_command = raw.get("actor_command", DEFAULT_CONFIG["actor_command"])
-    if actor_command is not None and (
-            not isinstance(actor_command, list) or not actor_command
-            or not all(isinstance(p, str) and p for p in actor_command)):
-        raise ValueError(
-            "actor_command must be null or a non-empty list of strings")
+    for key in ("actor_command", "referee_command"):
+        command = raw.get(key, DEFAULT_CONFIG[key])
+        if command is not None and (
+                not isinstance(command, list) or not command
+                or not all(isinstance(p, str) and p for p in command)):
+            raise ValueError(
+                f"{key} must be null or a non-empty list of strings")
     max_tokens_per_run = raw.get(
         "max_tokens_per_run", DEFAULT_CONFIG["max_tokens_per_run"])
     if max_tokens_per_run is not None and (
@@ -146,9 +153,10 @@ def resolve_config(raw: dict | None = None) -> dict:
         raise ValueError(
             f"max_tokens_per_run must be a positive int or null, "
             f"got {max_tokens_per_run!r}")
-    model = raw.get("model", DEFAULT_CONFIG["model"])
-    if model is not None and not isinstance(model, str):
-        raise ValueError(f"model must be a string or null, got {model!r}")
+    for key in ("model", "referee_model"):
+        model = raw.get(key, DEFAULT_CONFIG[key])
+        if model is not None and not isinstance(model, str):
+            raise ValueError(f"{key} must be a string or null, got {model!r}")
     config = {**DEFAULT_CONFIG, **EXPERIMENTS[experiment], **raw}
     return config
 

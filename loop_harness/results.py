@@ -64,6 +64,7 @@ def write_summary(base: str | Path, run_id: str, task_set_version: str, config: 
                   rule_learning: dict | None = None,
                   tasks_total: int | None = None,
                   actor_proposal_tokens: int = 0,
+                  judged_referee_tokens: int = 0,
                   stopped_reason: str | None = None) -> Path:
     """Write summary.json: score, attempts, tokens, time, cost. Returns its path.
 
@@ -93,9 +94,11 @@ def write_summary(base: str | Path, run_id: str, task_set_version: str, config: 
         # rule-proposal tokens, against the configured cap. Nulls when
         # no model call happened.
         "actor_proposal_tokens": actor_proposal_tokens or None,
+        "judged_referee_tokens": judged_referee_tokens or None,
         "whole_run_tokens": (
-            total_tokens + actor_proposal_tokens
-            if any(r.tokens is not None for r in rows) or actor_proposal_tokens
+            total_tokens + actor_proposal_tokens + judged_referee_tokens
+            if any(r.tokens is not None for r in rows)
+            or actor_proposal_tokens or judged_referee_tokens
             else None),
         "max_tokens_per_run": config.get("max_tokens_per_run"),
         "stopped_reason": stopped_reason,
