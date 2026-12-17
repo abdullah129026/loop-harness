@@ -1,0 +1,8 @@
+Fix probes and truncation diagnostics, qwen4-max, 2026-12-17
+Probe A: completion cap raised to 8000 with low reasoning effort still truncated:
+  reasoning consumed 8000/8000 completion tokens, no content. Raising the cap alone does not fix it.
+Probe B: thinking_budget=2000 alone: reasoning stopped at exactly 2000 tokens,
+  code content returned. This is the fix applied to both rerun arms.
+
+run dbec53b8a6ac: 22 qwen calls, finish_reason stop 22, truncated 0, reasoning_tokens total 34440, max per call 2000
+run 520a8abdb5c4: 18 qwen calls, finish_reason stop 18, truncated 0, reasoning_tokens total 27678, max per call 2000

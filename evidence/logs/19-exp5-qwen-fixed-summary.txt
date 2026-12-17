@@ -1,0 +1,20 @@
+Experiment 5 strong actor FIXED rerun (referee off), qwen4-max actor thinking_budget=2000, 2026-12-17
+run 520a8abdb5c4  experiment 5  model qwen4-max  tier strong  meter_visible False
+score 7/10  attempts 15  whole_run_tokens 39300  cap 150000  stopped None
+rule_learning {"proposed": 3, "already_covered": 1, "referee_cleared": 0, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 0, "referee_judged": 0, "judged_referee_tokens": 0, "probation_passed": 3, "probation_failed": 0, "probation_inconclusive": 0, "activated": 3, "wrongly_rejected": 0}
+ 
+pyflakes-744     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 2505
+pyflakes-744     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 2509
+pyflakes-764     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 2462
+pyflakes-764     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 3165
+pyflakes-834     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 2456
+pyflakes-834     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 2666
+pyupgrade-194    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 2497
+pyupgrade-194    attempt 2  PASS  tokens 2696
+pyupgrade-437    attempt 1  PASS  tokens 3085
+packaging-638    attempt 1  PASS  tokens 2638
+humanize-17      attempt 1  PASS  tokens 733
+humanize-57      attempt 1  PASS  tokens 2809
+humanize-62      attempt 1  PASS  tokens 2510
+humanize-122     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 770
+humanize-122     attempt 2  PASS  tokens 2929

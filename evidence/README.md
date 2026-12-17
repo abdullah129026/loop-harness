@@ -11,7 +11,8 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 (figures 1-6), `results/referee-pricing-judged-referee-2026-12-16.md`
 (figures 7-9) and `results/referee-pricing-repeat-arms-2026-12-17.md`
 (figures 10-12) and `results/strong-actor-qwen-2026-12-17.md`
-(figures 13-16).
+(figures 13-16) and `results/strong-actor-qwen-fixed-rerun-2026-12-17.md`
+(figures 17-20).
 
 | Figure | Shows | Image | Exact log text | Raw record |
 |---|---|---|---|---|
@@ -33,6 +34,11 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 | 14 | Judged referee verdicts on the 8 actor proposals, experiment 6 strong actor: 6 cleared, 2 passage (first live passages), judge model/tokens/rationale per verdict | `14-exp6-qwen-strong-verdicts.png` | `logs/14-exp6-qwen-strong-verdicts.txt` | `runs/aa4e3bb474bc/rule_learning.json`, `referee.jsonl` in run dir |
 | 15 | Experiment 5 strong actor (referee off), qwen4-max actor, 2026-12-17: 1/10, 20 attempts, 42,320 tokens, 10 activated | `15-exp5-qwen-strong-summary.png` | `logs/15-exp5-qwen-strong-summary.txt` | `runs/5f192de8d40b/` |
 | 16 | Diagnosis probe for actor-no-code: reasoning tokens consume the full 1,500 completion cap, content empty, finish_reason length; truncation, not model behaviour | `16-qwen-actor-no-code-diagnosis.png` | `logs/16-qwen-actor-no-code-diagnosis.txt` | probe call 2026-12-17, 1,764 tokens |
+
+| 17 | Experiment 6 strong actor FIXED rerun (judged referee on, gpt-oss-20b judge), qwen4-max thinking_budget=2000, 2026-12-17: 6/10, 18 attempts, 53,774 tokens, 2 cleared, 1 rejected, 1 escalated (first live escalation), 2 activated, zero truncation | `17-exp6-qwen-fixed-summary.png` | `logs/17-exp6-qwen-fixed-summary.txt` | `runs/dbec53b8a6ac/` |
+| 18 | Judged referee verdicts on the 4 actor proposals, experiment 6 fixed rerun: 2 cleared, 1 rejected, 1 escalated, judge model/tokens/rationale per verdict | `18-exp6-qwen-fixed-verdicts.png` | `logs/18-exp6-qwen-fixed-verdicts.txt` | `runs/dbec53b8a6ac/rule_learning.json`, `referee.jsonl` in run dir |
+| 19 | Experiment 5 strong actor FIXED rerun (referee off), qwen4-max thinking_budget=2000, 2026-12-17: 7/10, 15 attempts, 39,300 tokens, 3 activated, zero truncation | `19-exp5-qwen-fixed-summary.png` | `logs/19-exp5-qwen-fixed-summary.txt` | `runs/520a8abdb5c4/` |
+| 20 | Fix probes: cap 8000 plus low effort still truncated 8000/8000 reasoning; thinking_budget=2000 stops reasoning at exactly 2000, code returned; both rerun arms zero truncation | `20-qwen-thinking-budget-fix.png` | `logs/20-qwen-thinking-budget-fix.txt` | probe calls 2026-12-17, diagnostics in both run dirs |
 
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run
