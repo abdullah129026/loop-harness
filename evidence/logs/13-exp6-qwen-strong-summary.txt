@@ -1,0 +1,23 @@
+Experiment 6 strong actor (judged referee on, gpt-oss-20b judge), qwen4-max actor, 2026-12-17
+run aa4e3bb474bc  experiment 6  model qwen4-max  tier strong  meter_visible False
+score 2/10  attempts 18  whole_run_tokens 45921  cap 60000  stopped None
+rule_learning {"proposed": 8, "already_covered": 1, "referee_cleared": 6, "referee_passage": 2, "referee_rejected": 0, "referee_escalated": 0, "referee_judged": 8, "judged_referee_tokens": 7471, "probation_passed": 8, "probation_failed": 0, "probation_inconclusive": 0, "activated": 8, "wrongly_rejected": 0}
+ 
+pyflakes-744     attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1845
+pyflakes-744     attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1879
+pyflakes-764     attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1839
+pyflakes-764     attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1873
+pyflakes-834     attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1846
+pyflakes-834     attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1880
+pyupgrade-194    attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1838
+pyupgrade-194    attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1872
+pyupgrade-437    attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1838
+pyupgrade-437    attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1872
+packaging-638    attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1837
+packaging-638    attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1871
+humanize-17      attempt 1  PASS  tokens 1097
+humanize-57      attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1834
+humanize-57      attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1868
+humanize-62      attempt 1  exit_1:repro-not-observed:actor-no-code  tokens 1837
+humanize-62      attempt 2  exit_1:repro-not-observed:actor-no-code  tokens 1871
+humanize-122     attempt 1  PASS  tokens 1227

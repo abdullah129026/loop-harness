@@ -10,7 +10,8 @@ retyped). The raw records behind every figure are the run dirs in
 Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 (figures 1-6), `results/referee-pricing-judged-referee-2026-12-16.md`
 (figures 7-9) and `results/referee-pricing-repeat-arms-2026-12-17.md`
-(figures 10-12).
+(figures 10-12) and `results/strong-actor-qwen-2026-12-17.md`
+(figures 13-16).
 
 | Figure | Shows | Image | Exact log text | Raw record |
 |---|---|---|---|---|
@@ -27,6 +28,11 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 | 10 | Experiment 6 repeat (judged referee on), gpt-oss-20b actor+judge, 2026-12-17: 2/10, 20 attempts, 24,561 tokens, 8 cleared, 0 escalated, 8 activated | `10-exp6-judged-repeat-summary.png` | `logs/10-exp6-judged-repeat-summary.txt` | `runs/bfdb443e572e/` |
 | 11 | Judged referee verdicts on the 8 actor proposals, experiment 6 repeat: 8 cleared, judge model/tokens/rationale per verdict | `11-exp6-judged-repeat-verdicts.png` | `logs/11-exp6-judged-repeat-verdicts.txt` | `runs/bfdb443e572e/rule_learning.json`, `referee.jsonl` in run dir |
 | 12 | Experiment 5 repeat (referee off), gpt-oss-20b, 2026-12-17: 0/10, 20 attempts all stop-rule, 19,603 tokens, 10 activated | `12-exp5-repeat-summary.png` | `logs/12-exp5-repeat-summary.txt` | `runs/bf1d2b1fa8b9/` |
+
+| 13 | Experiment 6 strong actor (judged referee on, gpt-oss-20b judge), qwen4-max actor, 2026-12-17: 2/10, 18 attempts, 45,921 tokens, 6 cleared, 2 passage, 0 escalated, 8 activated; failures mostly actor-no-code | `13-exp6-qwen-strong-summary.png` | `logs/13-exp6-qwen-strong-summary.txt` | `runs/aa4e3bb474bc/` |
+| 14 | Judged referee verdicts on the 8 actor proposals, experiment 6 strong actor: 6 cleared, 2 passage (first live passages), judge model/tokens/rationale per verdict | `14-exp6-qwen-strong-verdicts.png` | `logs/14-exp6-qwen-strong-verdicts.txt` | `runs/aa4e3bb474bc/rule_learning.json`, `referee.jsonl` in run dir |
+| 15 | Experiment 5 strong actor (referee off), qwen4-max actor, 2026-12-17: 1/10, 20 attempts, 42,320 tokens, 10 activated | `15-exp5-qwen-strong-summary.png` | `logs/15-exp5-qwen-strong-summary.txt` | `runs/5f192de8d40b/` |
+| 16 | Diagnosis probe for actor-no-code: reasoning tokens consume the full 1,500 completion cap, content empty, finish_reason length; truncation, not model behaviour | `16-qwen-actor-no-code-diagnosis.png` | `logs/16-qwen-actor-no-code-diagnosis.txt` | probe call 2026-12-17, 1,764 tokens |
 
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run

@@ -1,0 +1,18 @@
+Diagnosis probe, qwen4-max actor-no-code, 2026-12-17
+One probe call, same attempt prompt shape as the arms, max_tokens 1500,
+temperature 0.2, json mode, reasoning-effort low requested by wrapper.
+usage {'prompt_tokens': 264, 'total_tokens': 1764, 'completion_tokens': 1500,
+ 'completion_tokens_details': {'reasoning_tokens': 1500}}
+finish_reason length
+message keys ['role', 'reasoning_content', 'content']
+reasoning_content len 5926 chars (model still mid-analysis at the cap)
+content len 0
+Verdict: truncation, not model refusal and not a JSON parsing miss.
+Reasoning tokens consume the whole 1500 completion budget before any
+content is emitted. The wrapper reads content only, finds no JSON, and
+records repro_code empty with statement 'model reply was not JSON'.
+The helper accepts --reasoning-effort for compatibility and does not
+forward it to DashScope, so low effort never reached the provider.
+Failed attempts in both arms total prompt + 1500 (about 1834-1950);
+the only attempts with code (humanize-17, humanize-122) finished
+reasoning inside the cap at 632-1227 total tokens.
