@@ -1,0 +1,41 @@
+Judged referee verdicts, experiment 6 repeat, run bfdb443e572e, 2026-12-17
+
+actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before invoking pyflakes.checker.Checker on a source string, ensure that the AST node types present are supported by pyflakes; if unsupported nodes are detected, skip the check or use a fallback linter.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 838
+  reasoning: mechanical findings: same situation 'when pyflakes encounters an unsupported ast node', different actions: compatible or conflicting is a semantic question; judged: The proposed rule addresses handling of unsupported AST nodes in pyflakes, which is unrelated to the active retry rules for exit_1:no-output and exit_1:repro-not-observed.
+
+actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing a task, verify that the source file can be parsed; if parsing fails, abort with exit_1:repro-not-observed.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 761
+  reasoning: mechanical findings: same situation 'source decoding failure', different actions: compatible or conflicting is a semantic question; judged: The proposed rule triggers an exit_1:repro-not-observed on parsing failure, which is exactly the condition handled by active rule-exit-1-repro-not-observed. No conflict arises.
+
+actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before creating a pyflakes.Reporter instance, verify that both warningStream and errorStream arguments are supplied; if not, raise a configuration error.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 759
+  reasoning: mechanical findings: same situation 'instantiating pyflakes.reporter without required streams', different actions: compatible or conflicting is a semantic question; judged: No conflict with active rules; the proposed rule addresses a separate requirement about Reporter initialization.
+
+actor-pyupgrade-194-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing any external command, verify that the command binary exists in the system PATH; if not, abort the task with a clear error message.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 841
+  reasoning: mechanical findings: same situation 'when a task attempts to run an external tool', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not conflict with any active rule; it adds a pre-check for command existence, which is orthogonal to retry logic in rule-exit-1-repro-not-observed and rule-exit-1-no-output.
+
+actor-pyupgrade-437-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing any code, perform a syntax check and abort if any syntax errors are detected.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 757
+  reasoning: mechanical findings: same situation 'code containing syntax errors', different actions: compatible or conflicting is a semantic question; judged: The proposed rule adds a pre-execution syntax check, which does not interfere with the active rules that govern retry behavior after specific exit codes.
+
+actor-packaging-638-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing any code that imports packaging.version, verify that the packaging module has a 'version' attribute; if absent, abort the task.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 844
+  reasoning: mechanical findings: same situation 'importing packaging.version', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not conflict with any active rule; it simply adds a pre-check before importing packaging.version, which does not interfere with the retry logic of rule-exit-1-repro-not-observed or rule-exit-1-no-output.
+
+actor-humanize-57-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing a task, verify that the failure condition can be reproduced by running the same command twice in a controlled environment; if the failure is not reproducible, abort and fetch new facts.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 828
+  reasoning: mechanical findings: same situation 'non-reproducible failures', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not contradict any active rule; it merely adds a pre-execution check that is compatible with rule-exit-1-repro-not-observed and rule-exit-1-no-output.
+
+actor-humanize-62-exit-1-repro-not-observed-executed-no-signature
+  proposal: Before executing a task that may produce an error, the system must verify that the expected error signature is present in the task's specification and that the task's output includes a matching signature; otherwise, abort execution and fetch a new fact about the failure.
+  verdict: cleared  judged: True  judge_model: openai/gpt-oss-20b  judge_tokens: 789
+  reasoning: mechanical findings: same situation 'tasks expected to produce a specific error signature', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not conflict with any active rule; it simply adds a pre-execution check that aligns with the existing rule for exit_1:repro-not-observed.

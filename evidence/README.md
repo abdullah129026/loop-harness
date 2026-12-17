@@ -8,8 +8,9 @@ retyped). The raw records behind every figure are the run dirs in
 `runs/`, reproducible from their own files.
 
 Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
-(figures 1-6) and `results/referee-pricing-judged-referee-2026-12-16.md`
-(figures 7-9).
+(figures 1-6), `results/referee-pricing-judged-referee-2026-12-16.md`
+(figures 7-9) and `results/referee-pricing-repeat-arms-2026-12-17.md`
+(figures 10-12).
 
 | Figure | Shows | Image | Exact log text | Raw record |
 |---|---|---|---|---|
@@ -23,6 +24,9 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 | 7 | Experiment 6 (judged referee on), gpt-oss-20b actor+judge: 3/10, 18 attempts, 21,804 tokens, 6 cleared, 1 rejected, 0 escalated, 6 activated | `07-exp6-judged-gpt-oss-20b-summary.png` | `logs/07-exp6-judged-gpt-oss-20b-summary.txt` | `runs/d32061166e93/` |
 | 8 | Judged referee verdicts on the 7 actor proposals, experiment 6: 6 cleared, 1 rejected (humanize-57), judge model/tokens/rationale per verdict | `08-exp6-judged-referee-verdicts.png` | `logs/08-exp6-judged-referee-verdicts.txt` | `runs/d32061166e93/rule_learning.json`, `referee.jsonl` in run dir |
 | 9 | Experiment 5 (referee off, finer signatures), gpt-oss-20b: 4/10, 18 attempts, 15,897 tokens, 6 activated | `09-exp5-finer-signatures-summary.png` | `logs/09-exp5-finer-signatures-summary.txt` | `runs/3a68eaf3d341/` |
+| 10 | Experiment 6 repeat (judged referee on), gpt-oss-20b actor+judge, 2026-12-17: 2/10, 20 attempts, 24,561 tokens, 8 cleared, 0 escalated, 8 activated | `10-exp6-judged-repeat-summary.png` | `logs/10-exp6-judged-repeat-summary.txt` | `runs/bfdb443e572e/` |
+| 11 | Judged referee verdicts on the 8 actor proposals, experiment 6 repeat: 8 cleared, judge model/tokens/rationale per verdict | `11-exp6-judged-repeat-verdicts.png` | `logs/11-exp6-judged-repeat-verdicts.txt` | `runs/bfdb443e572e/rule_learning.json`, `referee.jsonl` in run dir |
+| 12 | Experiment 5 repeat (referee off), gpt-oss-20b, 2026-12-17: 0/10, 20 attempts all stop-rule, 19,603 tokens, 10 activated | `12-exp5-repeat-summary.png` | `logs/12-exp5-repeat-summary.txt` | `runs/bf1d2b1fa8b9/` |
 
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run

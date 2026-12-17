@@ -1,0 +1,25 @@
+Experiment 6 repeat (judged referee on), openai/gpt-oss-20b actor+judge, 2026-12-17
+run bfdb443e572e  experiment 6  model openai/gpt-oss-20b  tier cheap  meter_visible False
+score 2/10  attempts 20  whole_run_tokens 24561  cap 40000  stopped None
+rule_learning {"proposed": 8, "already_covered": 1, "referee_cleared": 8, "referee_passage": 0, "referee_rejected": 0, "referee_escalated": 0, "referee_judged": 8, "judged_referee_tokens": 6417, "probation_passed": 8, "probation_failed": 0, "probation_inconclusive": 0, "activated": 8, "wrongly_rejected": 0}
+ 
+pyflakes-744     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 579
+pyflakes-744     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 633
+pyflakes-764     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 589
+pyflakes-764     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 610
+pyflakes-834     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 708
+pyflakes-834     attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 684
+pyupgrade-194    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 592
+pyupgrade-194    attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 901
+pyupgrade-437    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 829
+pyupgrade-437    attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 980
+packaging-638    attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 481
+packaging-638    attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 588
+humanize-17      attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 555
+humanize-17      attempt 2  PASS  tokens 774
+humanize-57      attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 576
+humanize-57      attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 572
+humanize-62      attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 540
+humanize-62      attempt 2  exit_1:repro-not-observed:executed-no-signature  tokens 576
+humanize-122     attempt 1  exit_1:repro-not-observed:executed-no-signature  tokens 652
+humanize-122     attempt 2  PASS  tokens 719
