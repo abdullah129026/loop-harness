@@ -1,0 +1,57 @@
+name: PatchPilot verify candidate
+
+# Verification gate for sourced v2 candidates: recorded repro must
+# reproduce the signature at base_commit and not at fix_commit, both
+# inside the same Docker confinement as scored attempts. With
+# repro_b64 set, runs only base_commit with that script (difficulty
+# probe). Artifact carries result.json back; job conclusion is not
+# the verdict, result.json is.
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_id:
+        description: "Candidate id, e.g. pyupgrade-766"
+        required: true
+        type: string
+      candidate_b64:
+        description: "Base64 candidate JSON"
+        required: true
+        type: string
+      repro_b64:
+        description: "Optional base64 probe repro; empty verifies"
+        required: false
+        type: string
+        default: ""
+
+run-name: verify ${{ inputs.candidate_id }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run verification gate
+        env:
+          CANDIDATE_B64: ${{ inputs.candidate_b64 }}
+          REPRO_B64: ${{ inputs.repro_b64 }}
+        run: |
+          if [ -n "$REPRO_B64" ]; then
+            python -m loop_harness.verify_candidate \
+              --candidate-b64 "$CANDIDATE_B64" \
+              --repro-b64 "$REPRO_B64" --out verify-result || true
+          else
+            python -m loop_harness.verify_candidate \
+              --candidate-b64 "$CANDIDATE_B64" \
+              --out verify-result || true
+          fi
+      - name: Upload verify artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-${{ inputs.candidate_id }}
+          path: verify-result/
+          if-no-files-found: error

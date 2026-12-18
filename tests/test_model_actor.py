@@ -159,3 +159,37 @@ def test_model_code_never_runs_locally(tmp_path):
             config={"executor": "local",
                     "actor_command": _fake_command(tmp_path)},
             runs_dir=tmp_path / "runs", rule_seed_dir=ROOT)
+
+
+def _error_command(tmp_path, reply):
+    script = ("import json,sys; json.load(sys.stdin); "
+              f"print(json.dumps({reply!r})); sys.exit(1)")
+    return _fake_command(tmp_path, script)
+
+
+def test_403_insufficient_quota_is_clean_stop(tmp_path):
+    # DashScope/QwenCloud quota exhaustion: HTTP 403, code in body.
+    cmd = _error_command(tmp_path, {
+        "error": 403, "status": 403,
+        "body": '{"error":{"code":"insufficient_quota",'
+                '"message":"free quota exhausted"}}'})
+    with pytest.raises(model_actor.ModelActorError) as exc:
+        model_actor.call_actor_command(cmd, {"kind": "attempt"})
+    assert exc.value.rate_limited is True
+
+
+def test_403_without_quota_wording_is_not_clean_stop(tmp_path):
+    cmd = _error_command(tmp_path, {
+        "error": 403, "status": 403,
+        "body": '{"error":{"code":"access_denied"}}'})
+    with pytest.raises(model_actor.ModelActorError) as exc:
+        model_actor.call_actor_command(cmd, {"kind": "attempt"})
+    assert exc.value.rate_limited is False
+
+
+def test_429_still_clean_stop(tmp_path):
+    cmd = _error_command(tmp_path, {"error": "429 rate limited",
+                                    "status": 429})
+    with pytest.raises(model_actor.ModelActorError) as exc:
+        model_actor.call_actor_command(cmd, {"kind": "attempt"})
+    assert exc.value.rate_limited is True

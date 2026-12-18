@@ -104,7 +104,21 @@ def call_actor_command(command: list[str], payload: dict,
         raise ModelActorError("actor command reply must be a JSON object")
     if proc.returncode != 0 or "error" in reply:
         status = reply.get("status") or reply.get("error")
-        rate_limited = status == 429 or "429" in str(reply.get("error", ""))
+        # Quota exhaustion is a clean stop, whatever status the
+        # provider wraps it in: Groq uses 429, DashScope/QwenCloud
+        # returns 403 insufficient_quota (2026-12-18 overnight batch,
+        # where treating it as an ordinary failure produced fake
+        # scored rows). A bare 403 without quota wording is not a
+        # quota stop; it stays an ordinary command failure.
+        error_text = " ".join(
+            str(reply.get(key, "")) for key in ("error", "body", "status")
+        ).lower()
+        rate_limited = (
+            status == 429
+            or "429" in str(reply.get("error", ""))
+            or "insufficient_quota" in error_text
+            or (status == 403 and "quota" in error_text)
+        )
         raise ModelActorError(
             f"actor command failed (exit {proc.returncode}): "
             f"{str(reply.get('error'))[:200]}",
