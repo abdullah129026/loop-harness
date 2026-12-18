@@ -57,7 +57,17 @@ def signature_from(body: str) -> str | None:
     matches = [m.group(1).strip() for m in EXC_RE.finditer(body)]
     # Last exception line in the traceback is the raised error.
     matches = [m for m in matches if ":" in m or m.endswith("Error")]
-    return matches[-1][:160] if matches else None
+    if not matches:
+        return None
+    sig = matches[-1]
+    # Normalize unstable message tails: object addresses, AST dumps,
+    # and line-number tuples differ per run/version; keep the stable
+    # prefix so the signature can match mechanically.
+    sig = re.split(r"0x[0-9a-f]+", sig)[0]
+    if len(sig) > 80:
+        sig = sig[:80].rsplit(" ", 1)[0]
+    sig = re.sub(r", \(\d+, \d+\)\)$", "", sig)
+    return sig.strip()
 
 
 def snippet_from(body: str) -> str | None:
@@ -71,6 +81,15 @@ def snippet_from(body: str) -> str | None:
             continue
         if code.strip().startswith(("$", "pyupgrade ", "python -m")):
             continue
+        if "conda list" in code or code.strip().startswith("("):
+            continue
+        # REPL transcripts: keep only the >>> input lines.
+        if ">>>" in code:
+            lines = [ln[4:] for ln in code.splitlines()
+                     if ln.startswith(">>> ")]
+            if not lines:
+                continue
+            code = "\n".join(lines)
         return code
     return None
 
@@ -85,6 +104,36 @@ def flags_from(title: str, body: str) -> list[str]:
     py_flags = [f for f in found if f.startswith("--py")]
     rest = [f for f in found if not f.startswith("--py")]
     return (py_flags[:1] + rest) if py_flags else rest
+
+
+def flags_from_pr(token, owner, repo, fix_pr):
+    """Infer --pyXX-plus from the fix PR's added test lines."""
+    try:
+        files = get(token, f"/repos/{owner}/{repo}/pulls/{fix_pr}/files"
+                           "?per_page=100")
+    except Exception:
+        return []
+    for f in files:
+        patch = f.get("patch") or ""
+        added = "\n".join(ln[1:] for ln in patch.splitlines()
+                           if ln.startswith("+"))
+        m = re.search(r"min_version=\(3,\s*(\d+)\)", added)
+        if m:
+            return [f"--py3{m.group(1)}-plus"]
+        m = re.search(r"--py(\d+)-plus", added)
+        if m:
+            return [f"--py{m.group(1)}-plus"]
+        m = re.search(r"^\+?\s*\(3,\s*(\d+)\),?$", added, re.M)
+        if m:
+            return [f"--py3{m.group(1)}-plus"]
+        for feature, flag in (("pep604", "--py310-plus"),
+                              ("pep585", "--py39-plus"),
+                              ("pep584", "--py39-plus")):
+            if feature in f["filename"]:
+                return [flag]
+        if "Settings(" in added and "min_version" not in added:
+            continue
+    return []
 
 
 def repro_code(snippet: str, flags: list[str], number: int) -> str:
@@ -158,6 +207,12 @@ def source(owner: str, repo: str, token: str, limit: int = 200):
             rejects.append({"number": num, "reason": "fix commit has no parent"})
             continue
         flags = flags_from(title, body)
+        if not any(f.startswith("--py") for f in flags):
+            flags = flags_from_pr(token, owner, repo, fix_pr) + flags
+        if not any(f.startswith("--py") for f in flags) \
+                and ".format(" in snippet:
+            # f-string conversion crashes only occur with --py36-plus.
+            flags = ["--py36-plus"] + flags
         candidates.append({
             "id": f"{repo}-{num}",
             "owner": owner, "repo": repo, "number": num,

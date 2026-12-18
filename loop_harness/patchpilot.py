@@ -223,8 +223,23 @@ def _clone(entry: PatchPilotTask, workdir: Path, run=_run) -> Path:
 
 def _install(repo_dir: Path, run=_run) -> None:
     """Install the repo into the workspace (network on, like PatchPilot)."""
-    if (repo_dir / "pyproject.toml").exists() or (repo_dir / "setup.py").exists():
+    if (repo_dir / "pyproject.toml").exists() or (repo_dir / "setup.py").exists() \
+            or (repo_dir / "setup.cfg").exists():
         install_cmd = ["pip", "install", "--target", DEPS_DIR, "."]
+        # Deps drift: old pyupgrade (tokenize-rt>=3 era) breaks against
+        # current tokenize-rt, which removed the typing aliases it
+        # imports (verify gate 2026-12-18: ImportError List). Pin the
+        # contemporary major when the repo metadata predates it.
+        for meta_name in ("setup.cfg", "pyproject.toml", "setup.py"):
+            meta = repo_dir / meta_name
+            if meta.exists():
+                text = meta.read_text(errors="replace")
+                if "tokenize-rt" in text and "tokenize-rt>=5" not in text \
+                        and "tokenize-rt>=6" not in text \
+                        and "tokenize-rt >=5" not in text \
+                        and "tokenize-rt >=6" not in text:
+                    install_cmd.append("tokenize-rt<5")
+                break
     elif (repo_dir / "requirements.txt").exists():
         install_cmd = ["pip", "install", "-r", "requirements.txt",
                        "--target", DEPS_DIR]
