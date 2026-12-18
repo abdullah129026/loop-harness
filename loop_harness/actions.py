@@ -16,6 +16,7 @@ Stdlib only, no new dependencies.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -50,6 +51,24 @@ POLL_TIMEOUT_S = 1800
 FIND_RUN_SKEW_MARGIN_S = 20
 FIND_RUN_TIMEOUT_S = 60
 FIND_RUN_POLL_INTERVAL_S = 5
+# Artifact download robustness (2026-12-18): the zip GET (api.github.com
+# redirecting to a signed blob URL, through a proxy tunnel) intermittently
+# dies with RemoteDisconnected, killing a whole experiment run after the
+# model tokens were already spent (batches 4-5). Listing artifacts and
+# downloading the zip are idempotent GETs, so retry just those calls with
+# backoff; this never re-dispatches a task or re-runs the model. HTTP
+# errors (ActionsError) are not retried: a 404/401 will not heal itself.
+DOWNLOAD_ATTEMPTS = 5
+DOWNLOAD_BACKOFF_S = 2
+# Without a socket timeout a dead proxy connection hangs the transport
+# forever and no retry or poll deadline ever fires (hit live 2026-12-18,
+# batch 6 run 2: 32 min idle socket, past the wait cap). 60s is far above
+# any healthy API/artifact response here. Dispatch is never retried (a
+# timed-out POST may still have landed); idempotent GET polls and the
+# artifact download absorb transient failures instead.
+TRANSPORT_TIMEOUT_S = 60
+_TRANSIENT = (urllib.error.URLError, ConnectionError, TimeoutError,
+              http.client.HTTPException)
 
 
 class ActionsError(ValueError):
@@ -100,7 +119,7 @@ def _default_transport(token: str):
         try:
             opener = urllib.request.build_opener(
                 StripAuthOnCrossHostRedirect)
-            with opener.open(req) as resp:
+            with opener.open(req, timeout=TRANSPORT_TIMEOUT_S) as resp:
                 return resp.status, resp.read(), resp.headers
         except urllib.error.HTTPError as exc:
             return exc.code, exc.read(), exc.headers
@@ -219,10 +238,16 @@ class ActionsClient:
         earliest_s = earliest.strftime("%Y-%m-%dT%H:%M:%SZ")
         deadline = time.monotonic() + timeout_s
         while True:
-            data = self._api(
-                "GET",
-                f"/repos/{self.repo}/actions/workflows/{self.workflow}/runs?per_page=20",
-            )
+            try:
+                data = self._api(
+                    "GET",
+                    f"/repos/{self.repo}/actions/workflows/{self.workflow}/runs?per_page=20",
+                )
+            except _TRANSIENT:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(poll_interval_s)
+                continue
             runs = [r for r in data.get("workflow_runs", [])
                     if r.get("event") == "workflow_dispatch"
                     and r.get("created_at", "") >= earliest_s
@@ -243,7 +268,13 @@ class ActionsClient:
         """Poll one workflow run until completed; returns the run record."""
         deadline = time.monotonic() + timeout_s
         while True:
-            run = self._api("GET", f"/repos/{self.repo}/actions/runs/{run_id}")
+            try:
+                run = self._api("GET", f"/repos/{self.repo}/actions/runs/{run_id}")
+            except _TRANSIENT:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(poll_interval_s)
+                continue
             if run.get("status") == "completed":
                 return run
             if time.monotonic() >= deadline:
@@ -253,25 +284,44 @@ class ActionsClient:
             time.sleep(poll_interval_s)
 
     def download_artifact(self, run_id: int, name: str, dest_dir: str | Path) -> Path:
-        """Download and unzip one artifact into dest_dir. Returns the dir."""
-        data = self._api("GET", f"/repos/{self.repo}/actions/runs/{run_id}/artifacts")
-        artifact = next(
-            (a for a in data.get("artifacts", []) if a.get("name") == name), None)
-        if artifact is None:
-            raise ActionsError(
-                f"artifact {name!r} not found on workflow run {run_id}")
-        blob = self._api_bytes(
-            f"/repos/{self.repo}/actions/artifacts/{artifact['id']}/zip")
+        """Download and unzip one artifact into dest_dir. Returns the dir.
+
+        Transient network failures (disconnect, timeout, truncated zip)
+        retry the idempotent GETs with exponential backoff, up to
+        DOWNLOAD_ATTEMPTS tries; each retry re-lists, so the zip endpoint
+        issues a fresh signed redirect. ActionsError (HTTP status,
+        missing artifact) propagates immediately.
+        """
         dest = Path(dest_dir)
-        dest.mkdir(parents=True, exist_ok=True)
-        tmp_zip = dest / "_artifact.zip"
-        tmp_zip.write_bytes(blob)
-        try:
-            with zipfile.ZipFile(tmp_zip) as zf:
-                zf.extractall(dest)
-        finally:
-            tmp_zip.unlink(missing_ok=True)
-        return dest
+        last_exc: Exception | None = None
+        for attempt in range(DOWNLOAD_ATTEMPTS):
+            try:
+                data = self._api(
+                    "GET", f"/repos/{self.repo}/actions/runs/{run_id}/artifacts")
+                artifact = next(
+                    (a for a in data.get("artifacts", [])
+                     if a.get("name") == name), None)
+                if artifact is None:
+                    raise ActionsError(
+                        f"artifact {name!r} not found on workflow run {run_id}")
+                blob = self._api_bytes(
+                    f"/repos/{self.repo}/actions/artifacts/{artifact['id']}/zip")
+                dest.mkdir(parents=True, exist_ok=True)
+                tmp_zip = dest / "_artifact.zip"
+                tmp_zip.write_bytes(blob)
+                try:
+                    with zipfile.ZipFile(tmp_zip) as zf:
+                        zf.extractall(dest)
+                finally:
+                    tmp_zip.unlink(missing_ok=True)
+                return dest
+            except (*_TRANSIENT, zipfile.BadZipFile) as exc:
+                last_exc = exc
+                if attempt + 1 < DOWNLOAD_ATTEMPTS:
+                    time.sleep(DOWNLOAD_BACKOFF_S * 2 ** attempt)
+        raise ActionsError(
+            f"artifact {name!r} download failed after {DOWNLOAD_ATTEMPTS} "
+            f"attempts: {type(last_exc).__name__}: {last_exc}") from last_exc
 
     def execute_task(self, task, run_id: str, attempt_no: int,
                      memory_view=(), poll_interval_s: int = POLL_INTERVAL_S,

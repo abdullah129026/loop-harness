@@ -1,0 +1,1 @@
+{"task_id": "humanize-122", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: Probe humanize naturaltime/naturaldelta with timezone-aware and naive datetimes (and aware `when`) so the library's internal naive-now subtraction raises the genuine TypeError."}

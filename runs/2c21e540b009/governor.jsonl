@@ -1,0 +1,10 @@
+{"task_id": "pyflakes-744", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-764", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-194", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-437", "outcome": "passed", "attempts_used": 2, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": {"task_id": "pyupgrade-437", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: I grep the installed pyupgrade package for version-keyed dict lookups and probe several versioned-branch/typing snippets under different --pyXXX-plus flags to locate the real code path that indexes a dict by the min-version tuple."}}
+{"task_id": "packaging-638", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-17", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-57", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-62", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-122", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}

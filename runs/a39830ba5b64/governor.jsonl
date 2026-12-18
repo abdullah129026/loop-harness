@@ -1,0 +1,6 @@
+{"task_id": "pyflakes-744", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-764", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "passed", "attempts_used": 2, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": {"task_id": "pyflakes-834", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: Probe whether a class-level `global` plus a method-level `global` assignment makes checkDeadScopes read indirect_assignments on the ClassScope."}}
+{"task_id": "pyupgrade-194", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-437", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "packaging-638", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}

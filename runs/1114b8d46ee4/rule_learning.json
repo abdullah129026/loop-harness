@@ -1,0 +1,5739 @@
+{
+  "run_id": "1114b8d46ee4",
+  "experiment": 5,
+  "actor_tier": "strong",
+  "rule_learning": true,
+  "referee": false,
+  "judged_referee": null,
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": ".",
+    "seed_sha256": {
+      "rulebook.jsonl": "541f089dcd2803beae734bbe8132d751520496486d907b8b1018aad38ba26075",
+      "referee.jsonl": "723d925cb1591c1d4e49e82414b951eba702e1cee28260f543ef40c3609f5ca4",
+      "probation.jsonl": "51e9796696868e185cd0e067a79fa19722a2e54b6a9221934214fbf984744fa7",
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 6,
+    "rulebook_head": "8429175db3f04b2e6f5f91cebc63eae4fe8caa79aeea40280a45072dfa467a48",
+    "rules_by_status": {
+      "active": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ]
+    }
+  },
+  "rows_read": 16,
+  "failed_rows": 9,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a repro executes but the expected error signature is absent (`executed-no-signature`), first validate the measurement itself: run the exact command on the unpatched baseline against a known-triggering positive control, capturing exit code plus both stdout and stderr in full, and confirm the signature string actually appears there. If it does not appear on the baseline, repair the invocation/target file/captured stream or the signature matcher until it does, and only then attempt a code fix.",
+      "source": "actor",
+      "task_id": "pyflakes-744",
+      "tokens": 800,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a reproduction command executes but the expected error signature is absent (`exit_1:repro-not-observed:executed-no-signature`), before changing any source code, instrument the measurement itself: print the full uncaptured stdout/stderr of the repro plus the resolved module path and version (e.g. `python -c \"import pyflakes,sys; print(pyflakes.__file__, pyflakes.__version__, sys.executable)\"`) and confirm the imported package is the edited checkout and the invocation actually reaches the target code path. If the import resolves elsewhere (site-packages, stale install, wrong interpreter) or the checker emits no messages at all, repair the environment/invocation and re-run the unmodified baseline first, rather than treating the missing signature as a code bug.",
+      "source": "actor",
+      "task_id": "pyflakes-764",
+      "tokens": 837,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-humanize-57-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a reproduction script exits 1 with zero bytes of output and no expected error signature, treat the measurement as unverified rather than the bug as absent: before any rerun, make the script explicitly print the repr of the actual returned/raised value plus the resolved module file path (e.g. `humanize.__file__`) and confirm it points at the working-tree source, not an installed copy. Only after that instrumented run produces observable output may the signature check be interpreted.",
+      "source": "actor",
+      "task_id": "humanize-57",
+      "tokens": 816,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "already-covered",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature",
+      "cases": [
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ]
+    },
+    {
+      "failure_signature": "step_blowup:----------------------------------------",
+      "status": "proposed",
+      "rule_id": "rule-step-blowup",
+      "text": "When a task fails with `step_blowup:----------------------------------------`, do not retry the same attempt: fetch a new fact from reality about the failure before any further attempt.",
+      "cases": [
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [],
+  "probation_results": [
+    {
+      "probation_id": "probation-0003",
+      "rule_id": "actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "2b6aba48ec787e4036c66b05463bae8bbae90a239a14115857856347d8fd5ee9",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "caught": 183,
+      "touched_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 574,
+      "library_hash": "6b8d2d4a81759fb4734f794627c192b7154ea6e037e618ef4bb324c5c2699b2e",
+      "reasoning": "caught 183 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 3,
+      "prev_hash": "24ce65da270808dd4003d86368a57ad443866b3a0408b4c01eac42e657720910",
+      "entry_hash": "8e43eb72c63387814df743b6286ca54210ba55906833ab4ac9f1d32739aa5584",
+      "timestamp": "2026-12-17T23:13:51.459797+00:00"
+    },
+    {
+      "probation_id": "probation-0004",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "fa538f45107bf82d7df22543564ec0029a2e73556d41f21c3f3685c1f4291078",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "caught": 183,
+      "touched_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 574,
+      "library_hash": "6b8d2d4a81759fb4734f794627c192b7154ea6e037e618ef4bb324c5c2699b2e",
+      "reasoning": "caught 183 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 4,
+      "prev_hash": "8e43eb72c63387814df743b6286ca54210ba55906833ab4ac9f1d32739aa5584",
+      "entry_hash": "a506b013f6637c8e92286e3e2832227b08ede698c111686d6be1185384a09528",
+      "timestamp": "2026-12-17T23:13:51.464882+00:00"
+    },
+    {
+      "probation_id": "probation-0005",
+      "rule_id": "actor-humanize-57-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "2642b58a692b6d44cadcbca6d6f7990a12d1d8912c6d94e632c392b2c360174d",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "caught": 183,
+      "touched_cases": [
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "040d75618aa1",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "1b6f1ceca062",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2d00261fb296",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3a68eaf3d341",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "3dc95f530b92",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "455fddec1551",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "520a8abdb5c4",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5f192de8d40b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a5dd24383c3d",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "a72a3093179b",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b08c924723ce",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bf1d2b1fa8b9",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "bfdb443e572e",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "ca4d4cb459b8",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "d32061166e93",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "dbec53b8a6ac",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 574,
+      "library_hash": "6b8d2d4a81759fb4734f794627c192b7154ea6e037e618ef4bb324c5c2699b2e",
+      "reasoning": "caught 183 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 5,
+      "prev_hash": "a506b013f6637c8e92286e3e2832227b08ede698c111686d6be1185384a09528",
+      "entry_hash": "226f872de66d7b8ed56888d524b8f223633442ea2265522162677cbe5c456b34",
+      "timestamp": "2026-12-17T23:13:51.468303+00:00"
+    },
+    {
+      "probation_id": "probation-0006",
+      "rule_id": "rule-step-blowup",
+      "rule_entry_hash": "eccf10dc16090d00c77e8a28cd963d7986931330917ade0bcd5608e76d4b7650",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "step_blowup:----------------------------------------",
+      "target_cases": [
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 1,
+      "touched_cases": [
+        {
+          "run_id": "1114b8d46ee4",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 574,
+      "library_hash": "6b8d2d4a81759fb4734f794627c192b7154ea6e037e618ef4bb324c5c2699b2e",
+      "reasoning": "caught 1 recorded case(s) of 'step_blowup:----------------------------------------' and rejected no passing work",
+      "promotion": "active",
+      "seq": 6,
+      "prev_hash": "226f872de66d7b8ed56888d524b8f223633442ea2265522162677cbe5c456b34",
+      "entry_hash": "d96a209c1a9c1e01a67575753809b8f3e01e1ac123abef0e0c819e4bbe30e61b",
+      "timestamp": "2026-12-17T23:13:51.470662+00:00"
+    }
+  ],
+  "library_cases": 574,
+  "library_hash": "6b8d2d4a81759fb4734f794627c192b7154ea6e037e618ef4bb324c5c2699b2e",
+  "final_status": {
+    "actor-pyflakes-744-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-humanize-57-exit-1-repro-not-observed-executed-no-signature": "active",
+    "rule-step-blowup": "active"
+  },
+  "counts": {
+    "proposed": 4,
+    "already_covered": 1,
+    "referee_cleared": 0,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 0,
+    "referee_judged": 0,
+    "judged_referee_tokens": 0,
+    "probation_passed": 4,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 4,
+    "wrongly_rejected": 0
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "run_id": "a5dd24383c3d",
+  "task_set_version": "patchpilot-v1",
+  "config": {
+    "experiment": 6,
+    "governor": true,
+    "memory": true,
+    "feedback_loop": true,
+    "model": "qwen4-max",
+    "actor_tier": "strong",
+    "meter_visible": false,
+    "rule_learning": true,
+    "referee": true,
+    "judged_rule_learning": false,
+    "max_attempts_per_task": 3,
+    "max_tokens_per_task": null,
+    "max_time_s_per_task": null,
+    "actor_command": [
+      "python3",
+      "/home/hatch/workspace/loop-harness-actor/qwen_actor.py"
+    ],
+    "referee_command": [
+      "python3",
+      "/home/hatch/workspace/loop-harness-actor/groq_actor.py"
+    ],
+    "referee_model": "openai/gpt-oss-20b",
+    "max_tokens_per_run": 150000,
+    "executor": "actions"
+  },
+  "tasks": 10,
+  "tasks_attempted": 10,
+  "passed": 8,
+  "score": "8/10",
+  "attempts": 15,
+  "actor_proposal_tokens": 1790,
+  "judged_referee_tokens": 2145,
+  "whole_run_tokens": 40215,
+  "max_tokens_per_run": 150000,
+  "stopped_reason": null,
+  "stop_rule_firings": 2,
+  "promotions": 3,
+  "rule_learning": {
+    "proposed": 2,
+    "already_covered": 1,
+    "referee_cleared": 0,
+    "referee_passage": 1,
+    "referee_rejected": 1,
+    "referee_escalated": 0,
+    "referee_judged": 2,
+    "judged_referee_tokens": 2145,
+    "probation_passed": 1,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 1,
+    "wrongly_rejected": 0
+  },
+  "total_wall_time_s": 390.0,
+  "total_tokens": 36280,
+  "total_cost_estimated": 0.0,
+  "cost_basis": "provider usage tokens; free-tier call, $0"
+}

@@ -12,7 +12,8 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 (figures 7-9) and `results/referee-pricing-repeat-arms-2026-12-17.md`
 (figures 10-12) and `results/strong-actor-qwen-2026-12-17.md`
 (figures 13-16) and `results/strong-actor-qwen-fixed-rerun-2026-12-17.md`
-(figures 17-20).
+(figures 17-20) and `results/strong-repeats-7-per-arm-2026-12-18.md`
+(figures 21-23, progress in `results/strong-repeats-progress-2026-12-18.md`).
 
 | Figure | Shows | Image | Exact log text | Raw record |
 |---|---|---|---|---|
@@ -39,6 +40,10 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 | 18 | Judged referee verdicts on the 4 actor proposals, experiment 6 fixed rerun: 2 cleared, 1 rejected, 1 escalated, judge model/tokens/rationale per verdict | `18-exp6-qwen-fixed-verdicts.png` | `logs/18-exp6-qwen-fixed-verdicts.txt` | `runs/dbec53b8a6ac/rule_learning.json`, `referee.jsonl` in run dir |
 | 19 | Experiment 5 strong actor FIXED rerun (referee off), qwen4-max thinking_budget=2000, 2026-12-17: 7/10, 15 attempts, 39,300 tokens, 3 activated, zero truncation | `19-exp5-qwen-fixed-summary.png` | `logs/19-exp5-qwen-fixed-summary.txt` | `runs/520a8abdb5c4/` |
 | 20 | Fix probes: cap 8000 plus low effort still truncated 8000/8000 reasoning; thinking_budget=2000 stops reasoning at exactly 2000, code returned; both rerun arms zero truncation | `20-qwen-thinking-budget-fix.png` | `logs/20-qwen-thinking-budget-fix.txt` | probe calls 2026-12-17, diagnostics in both run dirs |
+
+| 21 | Strong repeats aggregate, qwen4-max, 7 counted runs per arm, 2026-12-18 (target 10/arm, quota exhausted): judged mean 5.86 SD 1.86 total 41/70, off mean 6.29 SD 0.76 total 44/70, truncation 0 | `21-strong-repeats-aggregate.png` | `logs/21-strong-repeats-aggregate.txt` | 14 counted run dirs named in the log |
+| 22 | Per-task pass rates 7 runs/arm (ceiling packaging-638 and humanize-17 7/7 both, floor pyflakes-744 and pyflakes-764 0/7 both), verdicts 22 cleared 1 passage 5 rejected 1 escalated, probation 51/51 | `22-strong-repeats-per-task-verdicts.png` | `logs/22-strong-repeats-per-task-verdicts.txt` | 14 counted run dirs named in figure 21 log |
+| 23 | Incomplete crash dirs and wasted tokens (about 250,796 qwen), quota stop 403 insufficient_quota at 7/arm, quota accounting vs 1M, download retry and timeout fix, 209 tests passed | `23-strong-repeats-quota-crashes.png` | `logs/23-strong-repeats-quota-crashes.txt` | incomplete dirs `1b6f1ceca062`, `3dc95f530b92`, `a39830ba5b64`, `d2eaacc5ab20`, `d7c54fa5c819`, `f88e8aabf007`, `b970141468f4`, `5977d585bd6e`, `97e2b401ccee`; quota dirs `6bbc84e6df84`, `2610ad752151` |
 
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run

@@ -1,0 +1,16 @@
+Incomplete runs, quota stop, and download fix, strong repeats, 2026-12-18
+9 incomplete dirs, none counted, all artifact-download infrastructure crashes:
+1b6f1ceca062 judged disconnect 31660 diag tokens; 3dc95f530b92 judged no summary,
+  at least 33838 attempt tokens, proposal tokens unknown; a39830ba5b64 judged
+  disconnect 35025; d2eaacc5ab20 judged no summary 44979;
+d7c54fa5c819 off batch4 disconnect 34799; f88e8aabf007 off batch5 disconnect 31200;
+b970141468f4 off batch5 retry disconnect 2548; 5977d585bd6e judged batch6 killed
+  exit -15 hung socket 33185; 97e2b401ccee judged batch6 retry download timeout 3562
+crash waste about 250796 qwen tokens, plus unrecorded judge tokens on judged crashes
+quota: 6bbc84e6df84 judged partial 27975 diag tokens then 403 insufficient_quota;
+2610ad752151 off 20/20 actor-call-failed 403, 0 tokens; neither counted, fake rows removed
+accounting vs 1M quota: counted 623217 qwen + crash waste 250796 + partial 27975
+  + superseded truncated arms 80770 = about 982758, rest probes/smoke
+driver quota scan missed bare 403 (matched 429/quota wording); runner stop is 429-only
+fix in loop_harness/actions.py: artifact GET retry x5 backoff, 60s transport timeout
+tests: 209 passed

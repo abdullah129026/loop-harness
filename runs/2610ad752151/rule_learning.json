@@ -1,0 +1,485 @@
+{
+  "run_id": "2610ad752151",
+  "experiment": 5,
+  "actor_tier": "strong",
+  "rule_learning": true,
+  "referee": false,
+  "judged_referee": null,
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": ".",
+    "seed_sha256": {
+      "rulebook.jsonl": "541f089dcd2803beae734bbe8132d751520496486d907b8b1018aad38ba26075",
+      "referee.jsonl": "723d925cb1591c1d4e49e82414b951eba702e1cee28260f543ef40c3609f5ca4",
+      "probation.jsonl": "51e9796696868e185cd0e067a79fa19722a2e54b6a9221934214fbf984744fa7",
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 6,
+    "rulebook_head": "8429175db3f04b2e6f5f91cebc63eae4fe8caa79aeea40280a45072dfa467a48",
+    "rules_by_status": {
+      "active": [
+        "rule-exit-1-no-output",
+        "rule-exit-1-repro-not-observed"
+      ]
+    }
+  },
+  "rows_read": 20,
+  "failed_rows": 20,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed:actor-call-failed",
+      "status": "proposed",
+      "rule_id": "rule-exit-1-repro-not-observed-actor-call-failed",
+      "text": "When a task fails with `exit_1:repro-not-observed:actor-call-failed`, do not retry the same attempt: fetch a new fact from reality about the failure before any further attempt.",
+      "cases": [
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [],
+  "probation_results": [
+    {
+      "probation_id": "probation-0003",
+      "rule_id": "rule-exit-1-repro-not-observed-actor-call-failed",
+      "rule_entry_hash": "9531df09d4b3d9adf8f08e3ed2739a0943b4c05a9a43eb68273637ca22cd3908",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:actor-call-failed",
+      "target_cases": [
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 30,
+      "touched_cases": [
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-744",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-194",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "pyupgrade-437",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "2610ad752151",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "packaging-638",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "packaging-638",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-17",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-17",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-57",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-57",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-62",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-62",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-122",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "6bbc84e6df84",
+          "task_id": "humanize-122",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 732,
+      "library_hash": "937e69884143cba00780721b55e9351fae653fbabfdd33f2df2fb99565ded09a",
+      "reasoning": "caught 30 recorded case(s) of 'exit_1:repro-not-observed:actor-call-failed' and rejected no passing work",
+      "promotion": "active",
+      "seq": 3,
+      "prev_hash": "24ce65da270808dd4003d86368a57ad443866b3a0408b4c01eac42e657720910",
+      "entry_hash": "fe29fa22f677a47b3797c76b5555b2d619e987827b9538d8aa909db8726b5db1",
+      "timestamp": "2026-12-18T03:07:34.854244+00:00"
+    }
+  ],
+  "library_cases": 732,
+  "library_hash": "937e69884143cba00780721b55e9351fae653fbabfdd33f2df2fb99565ded09a",
+  "final_status": {
+    "rule-exit-1-repro-not-observed-actor-call-failed": "active"
+  },
+  "counts": {
+    "proposed": 1,
+    "already_covered": 0,
+    "referee_cleared": 0,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 0,
+    "referee_judged": 0,
+    "judged_referee_tokens": 0,
+    "probation_passed": 1,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 1,
+    "wrongly_rejected": 0
+  }
+}

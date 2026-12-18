@@ -276,6 +276,103 @@ def test_download_artifact_missing_name_is_an_error():
         client.download_artifact(42, "repro-run123-pyflakes-744-1", "/tmp/x")
 
 
+def test_download_artifact_retries_disconnects_then_succeeds(monkeypatch, tmp_path):
+    """2026-12-18: RemoteDisconnected on the artifact zip GET killed whole
+    runs after model tokens were spent. The GET is idempotent, so the
+    download retries with backoff instead of crashing the experiment."""
+    import http.client
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    transport = _ready_transport(reproduced=True)
+    orig = transport
+    zip_calls = {"n": 0}
+
+    def flaky(method, url, payload):
+        if url.endswith("/zip"):
+            zip_calls["n"] += 1
+            if zip_calls["n"] < 3:
+                raise http.client.RemoteDisconnected(
+                    "Remote end closed connection without response")
+        return orig(method, url, payload)
+
+    client = make_client(flaky)
+    dest = client.download_artifact(
+        42, artifact_name("run123", "pyflakes-744", 1), tmp_path)
+    assert zip_calls["n"] == 3
+    assert (dest / "result.json").exists()
+
+
+def test_download_artifact_persistent_disconnect_is_actions_error(monkeypatch, tmp_path):
+    import http.client
+    from loop_harness.actions import DOWNLOAD_ATTEMPTS
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    transport = _ready_transport(reproduced=True)
+    orig = transport
+    zip_calls = {"n": 0}
+
+    def dead(method, url, payload):
+        if url.endswith("/zip"):
+            zip_calls["n"] += 1
+            raise http.client.RemoteDisconnected("closed")
+        return orig(method, url, payload)
+
+    client = make_client(dead)
+    with pytest.raises(ActionsError, match="download failed after"):
+        client.download_artifact(
+            42, artifact_name("run123", "pyflakes-744", 1), tmp_path)
+    assert zip_calls["n"] == DOWNLOAD_ATTEMPTS
+
+
+def test_wait_tolerates_transient_poll_disconnect(monkeypatch):
+    """A disconnect mid-poll is not a failed workflow run; wait keeps
+    polling until its deadline instead of crashing the experiment."""
+    import http.client
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    transport = FakeTransport()
+    orig = transport
+    calls = {"n": 0}
+
+    def flaky(method, url, payload):
+        if url.endswith("/actions/runs/42"):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise http.client.RemoteDisconnected("closed")
+        return orig(method, url, payload)
+
+    client = make_client(flaky)
+    run = client.wait(42, poll_interval_s=0, timeout_s=60)
+    assert run["status"] == "completed"
+    assert calls["n"] == 2
+
+
+def test_default_transport_sets_socket_timeout(monkeypatch):
+    """No timeout = a dead proxy connection hangs forever and no retry
+    or poll deadline fires (batch 6 run 2, 2026-12-18)."""
+    from loop_harness import actions
+    seen = {}
+
+    class FakeResp:
+        status = 200
+        headers = {}
+        def read(self):
+            return b"{}"
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    class FakeOpener:
+        def open(self, req, timeout=None):
+            seen["timeout"] = timeout
+            return FakeResp()
+
+    monkeypatch.setattr(urllib.request, "build_opener",
+                        lambda *a, **k: FakeOpener())
+    transport = actions._default_transport("t")
+    status, _body, _headers = transport("GET", "https://api.github.com/x", None)
+    assert status == 200
+    assert seen["timeout"] == actions.TRANSPORT_TIMEOUT_S
+
+
 def test_redirect_strips_authorization_cross_host_only():
     """Day 12 repair: artifact zip redirects api.github.com -> Azure blob;
     forwarding Authorization there earns a 401 from Azure."""

@@ -1,0 +1,20 @@
+Strong repeats aggregate, qwen4-max, 7 counted runs per arm, 2026-12-18
+Target 10/arm NOT reached: qwen4-max free quota exhausted (403 insufficient_quota) in batch 7.
+Design: qwen4-max actor+proposer thinking_budget=2000 cap8000, Groq gpt-oss-20b judge
+(judged arm only), patchpilot-v1, max 3 attempts, meter off, whole-run cap 150K.
+Verified from each run summary.json, cross-checked vs results.jsonl and diagnostics.
+
+judged ON scores: 6, 6, 8, 6, 3, 8, 4
+  runs dbec53b8a6ac 040d75618aa1 a5dd24383c3d b08c924723ce a72a3093179b 98e22213945c 1a14b25217eb
+  mean 5.86/10  sd 1.86  median 6  range 3-8  total 41/70  attempts 115
+  proposals 29  verdicts cleared 22 passage 1 rejected 5 escalated 1
+  probation passed 23 failed 0 inconclusive 0  activated 23
+  tokens total 347454  mean 49636  judge tokens 28350 (8.2%)  truncation 0
+referee OFF scores: 7, 7, 6, 5, 7, 6, 6
+  runs 520a8abdb5c4 455fddec1551 2d00261fb296 ca4d4cb459b8 1114b8d46ee4 1ca3e17efa90 2c21e540b009
+  mean 6.29/10  sd 0.76  median 6  range 5-7  total 44/70  attempts 111
+  proposals 28  verdicts none (off)
+  probation passed 28 failed 0 inconclusive 0  activated 28
+  tokens total 304113  mean 43445  truncation 0
+difference judged-off -0.43 tasks, SE about 0.76, rough 95% interval -2.1 to +1.2
+281 qwen calls in counted runs (144 judged, 137 off), truncation 0

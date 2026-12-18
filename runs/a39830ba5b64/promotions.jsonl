@@ -1,0 +1,1 @@
+{"task_id": "pyflakes-834", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: Probe whether a class-level `global` plus a method-level `global` assignment makes checkDeadScopes read indirect_assignments on the ClassScope."}

@@ -1,0 +1,7 @@
+{"task_id": "pyflakes-744", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-764", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "passed", "attempts_used": 2, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": {"task_id": "pyflakes-834", "kind": "retry_success", "attempt_no": 2, "material": "attempt 2 passed after exit_1:repro-not-observed:executed-no-signature: Since the previous single guess produced no crash, I probe a spread of class-scope deletion/global/annotation snippets through pyflakes.checker.Checker and re-raise the first genuine exception so the real crash surfaces."}}
+{"task_id": "pyupgrade-194", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-437", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "packaging-638", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "humanize-17", "outcome": "passed", "attempts_used": 1, "stop_rule_fired": false, "budget_reason": null, "governor_enabled": true, "promotion": null}
