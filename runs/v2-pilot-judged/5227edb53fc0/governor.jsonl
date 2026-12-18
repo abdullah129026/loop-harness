@@ -1,0 +1,6 @@
+{"task_id": "pyflakes-401", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-246", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-306", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-706", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyupgrade-164", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}
+{"task_id": "pyflakes-834", "outcome": "stop_rule", "attempts_used": 2, "stop_rule_fired": true, "budget_reason": null, "governor_enabled": true, "promotion": null}

@@ -1,0 +1,11 @@
+v2 pilot infrastructure losses, 2026-12-18, 7 partial rounds discarded, none counted
+judged round1 dispatch omitted task_set, workflow defaulted patchpilot-v1, artifact missing, 1276 tokens
+  fixed: actions.py dispatches task_set, test added, suite 217 -> 218 passed
+judged round2 runtime restart killed driver mid-round, 0 tokens recorded
+judged round3 artifact download timeout x3: 36581, 18186, 6913 tokens wasted
+off round1 artifact download timeout after 10 attempts: 19853 tokens wasted
+off round1 runtime restart killed driver mid-round: 22759 tokens wasted
+Total wasted about 105568 qwen tokens. Partials preserved runs/v2-pilot-infra/ locally,
+named in results/v2-pilot-progress-2026-12-18.json
+Download retry hardened mid-pilot: 10 attempts, backoff capped 60s
+Sequence counted cost about 120K tokens vs 90K estimate; 6 pairs projects about 1.44M

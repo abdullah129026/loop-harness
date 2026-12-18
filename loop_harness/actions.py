@@ -58,8 +58,8 @@ FIND_RUN_POLL_INTERVAL_S = 5
 # downloading the zip are idempotent GETs, so retry just those calls with
 # backoff; this never re-dispatches a task or re-runs the model. HTTP
 # errors (ActionsError) are not retried: a 404/401 will not heal itself.
-DOWNLOAD_ATTEMPTS = 5
-DOWNLOAD_BACKOFF_S = 2
+DOWNLOAD_ATTEMPTS = 10
+DOWNLOAD_BACKOFF_S = 5
 # Without a socket timeout a dead proxy connection hangs the transport
 # forever and no retry or poll deadline ever fires (hit live 2026-12-18,
 # batch 6 run 2: 32 min idle socket, past the wait cap). 60s is far above
@@ -134,6 +134,11 @@ class ActionsClient:
     repo: str = DEFAULT_REPO
     workflow: str = DEFAULT_WORKFLOW
     ref: str = DEFAULT_REF
+    # Task set path inside the repo, passed as workflow input. The
+    # workflow defaults to patchpilot-v1; v2 pilot tasks are not in
+    # v1, so dispatching without this made the check fail before any
+    # artifact existed (hit live 2026-12-18, pyflakes-401).
+    task_set: str = "task_sets/patchpilot-v1.json"
     transport: Any = None
 
     def __post_init__(self):
@@ -200,6 +205,7 @@ class ActionsClient:
             "task_id": task_id,
             "run_id": run_id,
             "attempt_no": str(attempt_no),
+            "task_set": self.task_set,
         }
         if repro_code is not None:
             import base64
@@ -318,7 +324,11 @@ class ActionsClient:
             except (*_TRANSIENT, zipfile.BadZipFile) as exc:
                 last_exc = exc
                 if attempt + 1 < DOWNLOAD_ATTEMPTS:
-                    time.sleep(DOWNLOAD_BACKOFF_S * 2 ** attempt)
+                    # Cap backoff: blob-host stalls lasted minutes in
+                    # v2 pilot round 3 (three rounds lost 2026-12-18);
+                    # more attempts at capped spacing outlasts a stall
+                    # without sleeping exponentially forever.
+                    time.sleep(min(60, DOWNLOAD_BACKOFF_S * 2 ** attempt))
         raise ActionsError(
             f"artifact {name!r} download failed after {DOWNLOAD_ATTEMPTS} "
             f"attempts: {type(last_exc).__name__}: {last_exc}") from last_exc

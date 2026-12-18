@@ -74,6 +74,8 @@ def run_experiment(task_set: TaskSet, config: dict | None = None,
                     "no PatchPilot reproduction metadata"
                 )
         actions_client = actions_client or ActionsClient.from_env()
+        if config.get("task_set_path"):
+            actions_client.task_set = config["task_set_path"]
     if config.get("actor_command") and config["executor"] != "actions" \
             and any("error_signature" in task.meta
                     for task in task_set.tasks):

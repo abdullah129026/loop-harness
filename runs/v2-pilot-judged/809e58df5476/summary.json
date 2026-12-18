@@ -1,0 +1,62 @@
+{
+  "run_id": "809e58df5476",
+  "task_set_version": "patchpilot-v2-pyupgrade-pyflakes-pilot-judged-round3",
+  "config": {
+    "experiment": 6,
+    "governor": true,
+    "memory": true,
+    "feedback_loop": true,
+    "model": "qwen3.8-max",
+    "actor_tier": "strong",
+    "meter_visible": false,
+    "rule_learning": true,
+    "referee": true,
+    "judged_rule_learning": false,
+    "max_attempts_per_task": 3,
+    "max_tokens_per_task": null,
+    "max_time_s_per_task": null,
+    "actor_command": [
+      "python3",
+      "/home/hatch/workspace/loop-harness-actor/qwen_actor.py"
+    ],
+    "referee_command": [
+      "python3",
+      "/home/hatch/workspace/loop-harness-actor/groq_actor.py"
+    ],
+    "referee_model": "openai/gpt-oss-20b",
+    "max_tokens_per_run": 86464,
+    "executor": "actions",
+    "task_set_path": "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+  },
+  "tasks": 6,
+  "tasks_attempted": 6,
+  "passed": 1,
+  "score": "1/6",
+  "attempts": 14,
+  "actor_proposal_tokens": 9821,
+  "judged_referee_tokens": 8361,
+  "whole_run_tokens": 53734,
+  "max_tokens_per_run": 86464,
+  "stopped_reason": null,
+  "stop_rule_firings": 4,
+  "promotions": 1,
+  "rule_learning": {
+    "proposed": 5,
+    "already_covered": 2,
+    "referee_cleared": 4,
+    "referee_passage": 1,
+    "referee_rejected": 0,
+    "referee_escalated": 0,
+    "referee_judged": 5,
+    "judged_referee_tokens": 8361,
+    "probation_passed": 5,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 5,
+    "wrongly_rejected": 0
+  },
+  "total_wall_time_s": 398.345,
+  "total_tokens": 35552,
+  "total_cost_estimated": 0.0,
+  "cost_basis": "provider usage tokens; free-tier call, $0"
+}

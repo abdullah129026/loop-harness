@@ -1,0 +1,1176 @@
+{
+  "run_id": "5227edb53fc0",
+  "experiment": 6,
+  "actor_tier": "strong",
+  "rule_learning": true,
+  "referee": true,
+  "judged_referee": {
+    "model": "openai/gpt-oss-20b",
+    "calls": 0,
+    "tokens": 0
+  },
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": "/home/hatch/workspace/loop-harness-actor/v2-pilot-judged-state",
+    "seed_sha256": {
+      "rulebook.jsonl": null,
+      "referee.jsonl": null,
+      "probation.jsonl": null,
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 0,
+    "rulebook_head": null,
+    "rules_by_status": {}
+  },
+  "rows_read": 12,
+  "failed_rows": 12,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When writing a reproduction script for a pyflakes issue, the expected error signature must be verified against the actual output format produced by the current codebase before asserting it as the pass/fail criterion.",
+      "source": "actor",
+      "task_id": "pyflakes-401",
+      "tokens": 833,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a reproduction script exits non-zero but the expected error signature is not observed and DeprecationWarnings about removed or deprecated stdlib features (e.g., ast.Str, ast.Bytes) appear in stderr, treat the result as an environment-version mismatch rather than a genuine repro failure, and adjust the script or Python version to match the era of the issue before retrying.",
+      "source": "actor",
+      "task_id": "pyupgrade-246",
+      "tokens": 1021,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When reproducing a behavioral issue where the tool produces incorrect output rather than crashing, the reproduction script must assert on the actual output content or transformation result, not expect an error signature or non-zero exit code from the tool itself.",
+      "source": "actor",
+      "task_id": "pyupgrade-306",
+      "tokens": 994,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+      "text": "Before applying a fix, verify that the reproduction script produces the expected error signature on the unfixed codebase; if the repro exits non-zero without the expected signature, diagnose and correct the reproduction script before proceeding with the fix.",
+      "source": "actor",
+      "task_id": "pyupgrade-706",
+      "tokens": 756,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When reproducing issues in Python projects that use the `ast` module, verify that the Python runtime version is compatible with the AST node classes used in the codebase (e.g., `ast.Str`, `ast.Num`, `ast.Bytes` are deprecated since Python 3.12 in favor of `ast.Constant`), and either pin a compatible Python version or patch deprecated references before running the repro script.",
+      "source": "actor",
+      "task_id": "pyupgrade-164",
+      "tokens": 907,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+      "text": "Before declaring a reproduction successful, verify that the executed script's output actually contains the expected error signature; if the script exits non-zero but the signature is absent, the script itself is flawed and must be debugged or rewritten to properly trigger the target issue.",
+      "source": "actor",
+      "task_id": "pyflakes-834",
+      "tokens": 742,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "already-covered",
+      "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+      "cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [
+    {
+      "verdict_id": "verdict-0001",
+      "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "4f870529cd825d1e24f19f4b6eabee37aac551e635c5911218d06864aa3eaec9",
+      "rulebook_entries": 6,
+      "rulebook_head": "ffe19e1287c35baf699a6e8468b24810e10a33e4f665d08767707e957f64f648",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 1,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "21dd670af34fcef95e9fd59c8026cbd79bfeaac49f4b68f70b10a948a1b44c00",
+      "timestamp": "2026-12-18T05:32:42.316804+00:00"
+    },
+    {
+      "verdict_id": "verdict-0002",
+      "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "1e2f57ca5ce81178cfe4f602742978d8a4db18adcd15925000e71077c94c0e3f",
+      "rulebook_entries": 7,
+      "rulebook_head": "33f4295edbd91ba92591a18b20e98730460b557a8ad347ce590a8eb464004d3e",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 2,
+      "prev_hash": "21dd670af34fcef95e9fd59c8026cbd79bfeaac49f4b68f70b10a948a1b44c00",
+      "entry_hash": "14cd3fcc62bd904f5998475e19dff550bfac72353c7d40a4b734f19e74dcd6ff",
+      "timestamp": "2026-12-18T05:32:42.318263+00:00"
+    },
+    {
+      "verdict_id": "verdict-0003",
+      "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "5bab77e314f50da220f3284793b4690716958b2adc179cb6ddad16eef4629cf5",
+      "rulebook_entries": 8,
+      "rulebook_head": "9b5773e9e938ef055babcd116e7163c2cb6b8a8815360a9b2f7fd217586ae2e5",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 3,
+      "prev_hash": "14cd3fcc62bd904f5998475e19dff550bfac72353c7d40a4b734f19e74dcd6ff",
+      "entry_hash": "208d209e3b59b5b7922a86a89a0e0b4daeafbf9b69a5b3eaaa75cbd409b4e835",
+      "timestamp": "2026-12-18T05:32:42.320308+00:00"
+    },
+    {
+      "verdict_id": "verdict-0004",
+      "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "3e29a3f2e5daa9d7cb4f4b91144a47bc74c4bfe29ed3bd6fa1401c502269718f",
+      "rulebook_entries": 9,
+      "rulebook_head": "f3d3e56ffd5208a2e4345d64bb002a1b8afe2f96b5c62d014851947b7537cca9",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 4,
+      "prev_hash": "208d209e3b59b5b7922a86a89a0e0b4daeafbf9b69a5b3eaaa75cbd409b4e835",
+      "entry_hash": "35f9c7e95e4f5b3fda1a1212cba9a724d86434b2a43c79573870be9d3d21ea6a",
+      "timestamp": "2026-12-18T05:32:42.321928+00:00"
+    },
+    {
+      "verdict_id": "verdict-0005",
+      "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "c6deaf3c6d47b7231e48aa54f2af84f1b3b5014063686b8b934a88eebe48923c",
+      "rulebook_entries": 10,
+      "rulebook_head": "bdfaa4eccaad24e75483f89eaee88dc838800fd63b8354f8690e0653bce2cd10",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 5,
+      "prev_hash": "35f9c7e95e4f5b3fda1a1212cba9a724d86434b2a43c79573870be9d3d21ea6a",
+      "entry_hash": "9c0435da8875f8ef447a5fcd2273ae55b314f9ce1e77907382e95749e2503b1f",
+      "timestamp": "2026-12-18T05:32:42.323458+00:00"
+    },
+    {
+      "verdict_id": "verdict-0006",
+      "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 0 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [],
+      "proposal_hash": "ffe19e1287c35baf699a6e8468b24810e10a33e4f665d08767707e957f64f648",
+      "rulebook_entries": 11,
+      "rulebook_head": "0f1735a32c9e27a4c7ba5cbd0cb078e504b7933a37ff6de4a155a875f95634ba",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 6,
+      "prev_hash": "9c0435da8875f8ef447a5fcd2273ae55b314f9ce1e77907382e95749e2503b1f",
+      "entry_hash": "56f5101b4ecc5f2402db05cf33712b6ab0d107f35a14358cfc9050b8b82ff46f",
+      "timestamp": "2026-12-18T05:32:42.325213+00:00"
+    }
+  ],
+  "probation_results": [
+    {
+      "probation_id": "probation-0001",
+      "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "33f4295edbd91ba92591a18b20e98730460b557a8ad347ce590a8eb464004d3e",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 1,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "f8dfefe38f37387451d4d518fa942cd503ce0e357c919ba7f1b0777989b4bb5b",
+      "timestamp": "2026-12-18T05:32:42.327265+00:00"
+    },
+    {
+      "probation_id": "probation-0002",
+      "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "9b5773e9e938ef055babcd116e7163c2cb6b8a8815360a9b2f7fd217586ae2e5",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 2,
+      "prev_hash": "f8dfefe38f37387451d4d518fa942cd503ce0e357c919ba7f1b0777989b4bb5b",
+      "entry_hash": "cc5608d7f4b346573c664c467078be72b90db7a066662776f856a37db8f2542a",
+      "timestamp": "2026-12-18T05:32:42.328998+00:00"
+    },
+    {
+      "probation_id": "probation-0003",
+      "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "f3d3e56ffd5208a2e4345d64bb002a1b8afe2f96b5c62d014851947b7537cca9",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 3,
+      "prev_hash": "cc5608d7f4b346573c664c467078be72b90db7a066662776f856a37db8f2542a",
+      "entry_hash": "68c856284b02e1be71fb619c4958e7c77f661dcd7f9b4cac19f65ba871feffa2",
+      "timestamp": "2026-12-18T05:32:42.330638+00:00"
+    },
+    {
+      "probation_id": "probation-0004",
+      "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "bdfaa4eccaad24e75483f89eaee88dc838800fd63b8354f8690e0653bce2cd10",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 4,
+      "prev_hash": "68c856284b02e1be71fb619c4958e7c77f661dcd7f9b4cac19f65ba871feffa2",
+      "entry_hash": "97be1a8dcb8a42b1c1a3a3ae48c97e08501728e674a8b47bb67bb284c83781ec",
+      "timestamp": "2026-12-18T05:32:42.332172+00:00"
+    },
+    {
+      "probation_id": "probation-0005",
+      "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "0f1735a32c9e27a4c7ba5cbd0cb078e504b7933a37ff6de4a155a875f95634ba",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 5,
+      "prev_hash": "97be1a8dcb8a42b1c1a3a3ae48c97e08501728e674a8b47bb67bb284c83781ec",
+      "entry_hash": "c313f789b08badb2350f91aee87632ebfbdf2bf30928d92edbae2d1e5b42e92f",
+      "timestamp": "2026-12-18T05:32:42.333800+00:00"
+    },
+    {
+      "probation_id": "probation-0006",
+      "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "7ea99c8a9630ae8bc55e6d68c744c4e445dba1f339f9406e2776f066f46e4cb0",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 6,
+      "prev_hash": "c313f789b08badb2350f91aee87632ebfbdf2bf30928d92edbae2d1e5b42e92f",
+      "entry_hash": "7fccf67c5d92d33bc1a75962c3dc2234b8701876ac1e21d56dba9a462b4aa55c",
+      "timestamp": "2026-12-18T05:32:42.336422+00:00"
+    }
+  ],
+  "library_cases": 12,
+  "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+  "final_status": {
+    "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature": "active"
+  },
+  "counts": {
+    "proposed": 6,
+    "already_covered": 1,
+    "referee_cleared": 6,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 0,
+    "referee_judged": 0,
+    "judged_referee_tokens": 0,
+    "probation_passed": 6,
+    "probation_failed": 0,
+    "probation_inconclusive": 0,
+    "activated": 6,
+    "wrongly_rejected": 0
+  }
+}

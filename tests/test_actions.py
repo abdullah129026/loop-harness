@@ -87,7 +87,18 @@ def test_dispatch_posts_workflow_dispatch_with_inputs():
     assert url.endswith("/repos/abdullah129026/loop-harness/actions/workflows/patchpilot-task.yml/dispatches")
     assert payload["ref"] == "main"
     assert payload["inputs"] == {
-        "task_id": "pyflakes-744", "run_id": "run123", "attempt_no": "2"}
+        "task_id": "pyflakes-744", "run_id": "run123", "attempt_no": "2",
+        "task_set": "task_sets/patchpilot-v1.json"}
+
+
+def test_dispatch_carries_configured_task_set():
+    transport = FakeTransport()
+    client = make_client(transport)
+    client.task_set = "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+    client.dispatch("pyflakes-401", "run9", 1)
+    _method, _url, payload = transport.requests[0]
+    assert payload["inputs"]["task_set"] == \
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
 
 
 def test_dispatch_failure_names_status_not_token():

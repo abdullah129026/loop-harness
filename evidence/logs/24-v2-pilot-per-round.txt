@@ -1,0 +1,20 @@
+v2 pilot carry-over plus same-library, 1 pair, 2026-12-18, pilot never pooled
+Design results/v2-carryover-design-2026-12-18.md, pool patchpilot-v2-pyupgrade-pyflakes
+18 verified (pyupgrade 12, pyflakes 6, two-library fallback labelled)
+Paired draw seed 20261218, arm order judged then off, fresh rulebook per sequence
+Actor/proposer qwen3.8-max thinking_budget=2000, judge Groq gpt-oss-20b judged only
+CLI invocation shape in prompt both arms equally (module invoke, --pyXX-plus shape)
+Cap 150K tokens per sequence, max 3 attempts, meter off
+
+judged round1 5227edb53fc0 0/6 attempts 12 proposals 6 verdicts 6 cleared (0 semantic) activated 6 tokens 25679
+judged round2 b4898828dabb 2/6 attempts 11 proposals 5 verdicts 5 cleared (4 judged) activated 4 tokens 37857
+judged round3 809e58df5476 1/6 attempts 14 proposals 5 verdicts 4 cleared 1 passage (5 judged) activated 5 tokens 53734
+judged total 3/18 tokens 117270 incl judge 13333, passed pyupgrade-194, pyupgrade-437, pyupgrade-303
+
+off    round1 482ec91b0abc 0/6 attempts 12 proposals 6 activated 6 tokens 28579
+off    round2 95304ea6e1bd 0/6 attempts 13 proposals 7 activated 6 tokens 38576
+off    round3 c360664086d3 1/6 attempts 15 proposals 5 activated 5 tokens 54378
+off    total 1/18 tokens 121533, passed pyupgrade-303
+
+Round gaps judged-off: 0, +2, 0. Not the pre-registered growing-gap signature.
+Truncation 0 in 112 recorded qwen calls. Floor-heavy: 4 passes in 36 task slots.

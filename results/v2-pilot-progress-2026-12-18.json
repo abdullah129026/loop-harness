@@ -1,0 +1,244 @@
+{
+ "seed": 20261218,
+ "draw": [
+  [
+   "pyflakes-401",
+   "pyupgrade-246",
+   "pyupgrade-306",
+   "pyupgrade-706",
+   "pyupgrade-164",
+   "pyflakes-834"
+  ],
+  [
+   "pyupgrade-194",
+   "pyflakes-421",
+   "pyflakes-764",
+   "pyupgrade-437",
+   "pyupgrade-461",
+   "pyupgrade-182"
+  ],
+  [
+   "pyupgrade-303",
+   "pyflakes-674",
+   "pyupgrade-215",
+   "pyupgrade-449",
+   "pyupgrade-52",
+   "pyflakes-744"
+  ]
+ ],
+ "arm_order": [
+  "judged",
+  "off"
+ ],
+ "arms": {
+  "judged": [
+   {
+    "round": 1,
+    "run_id": "5227edb53fc0",
+    "score": "0/6",
+    "passed": 0,
+    "attempts": 12,
+    "whole_run_tokens": 25679,
+    "judged_referee_tokens": null,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 6,
+     "already_covered": 1,
+     "referee_cleared": 6,
+     "referee_passage": 0,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 0,
+     "judged_referee_tokens": 0,
+     "probation_passed": 6,
+     "probation_failed": 0,
+     "probation_inconclusive": 0,
+     "activated": 6,
+     "wrongly_rejected": 0
+    }
+   },
+   {
+    "round": 2,
+    "run_id": "b4898828dabb",
+    "score": "2/6",
+    "passed": 2,
+    "attempts": 11,
+    "whole_run_tokens": 37857,
+    "judged_referee_tokens": 4972,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 5,
+     "already_covered": 1,
+     "referee_cleared": 5,
+     "referee_passage": 0,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 4,
+     "judged_referee_tokens": 4972,
+     "probation_passed": 4,
+     "probation_failed": 0,
+     "probation_inconclusive": 1,
+     "activated": 4,
+     "wrongly_rejected": 0
+    }
+   },
+   {
+    "round": 3,
+    "run_id": "809e58df5476",
+    "score": "1/6",
+    "passed": 1,
+    "attempts": 14,
+    "whole_run_tokens": 53734,
+    "judged_referee_tokens": 8361,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 5,
+     "already_covered": 2,
+     "referee_cleared": 4,
+     "referee_passage": 1,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 5,
+     "judged_referee_tokens": 8361,
+     "probation_passed": 5,
+     "probation_failed": 0,
+     "probation_inconclusive": 0,
+     "activated": 5,
+     "wrongly_rejected": 0
+    }
+   }
+  ],
+  "off": [
+   {
+    "round": 1,
+    "run_id": "482ec91b0abc",
+    "score": "0/6",
+    "passed": 0,
+    "attempts": 12,
+    "whole_run_tokens": 28579,
+    "judged_referee_tokens": null,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 6,
+     "already_covered": 1,
+     "referee_cleared": 0,
+     "referee_passage": 0,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 0,
+     "judged_referee_tokens": 0,
+     "probation_passed": 6,
+     "probation_failed": 0,
+     "probation_inconclusive": 0,
+     "activated": 6,
+     "wrongly_rejected": 0
+    }
+   },
+   {
+    "round": 2,
+    "run_id": "95304ea6e1bd",
+    "score": "0/6",
+    "passed": 0,
+    "attempts": 13,
+    "whole_run_tokens": 38576,
+    "judged_referee_tokens": null,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 7,
+     "already_covered": 1,
+     "referee_cleared": 0,
+     "referee_passage": 0,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 0,
+     "judged_referee_tokens": 0,
+     "probation_passed": 6,
+     "probation_failed": 0,
+     "probation_inconclusive": 1,
+     "activated": 6,
+     "wrongly_rejected": 0
+    }
+   },
+   {
+    "round": 3,
+    "run_id": "c360664086d3",
+    "score": "1/6",
+    "passed": 1,
+    "attempts": 15,
+    "whole_run_tokens": 54378,
+    "judged_referee_tokens": null,
+    "stopped_reason": null,
+    "rule_learning": {
+     "proposed": 5,
+     "already_covered": 2,
+     "referee_cleared": 0,
+     "referee_passage": 0,
+     "referee_rejected": 0,
+     "referee_escalated": 0,
+     "referee_judged": 0,
+     "judged_referee_tokens": 0,
+     "probation_passed": 5,
+     "probation_failed": 0,
+     "probation_inconclusive": 0,
+     "activated": 5,
+     "wrongly_rejected": 0
+    }
+   }
+  ]
+ },
+ "infra_losses": [
+  {
+   "arm": "judged",
+   "round": 1,
+   "try": 0,
+   "error": "artifact 'repro-8cf19a247012-pyflakes-401-1' not found on workflow run 50230563067; root cause dispatch omitted task_set, workflow defaulted to patchpilot-v1; fixed in actions.py with test",
+   "qwen_tokens_wasted": 1276,
+   "partial_run_dir": "runs/v2-pilot-judged/8cf19a247012"
+  },
+  {
+   "arm": "judged",
+   "round": 2,
+   "try": 0,
+   "error": "runtime restart killed driver mid-round, partial run aa9582e20546 discarded, 2 attempts recorded",
+   "qwen_tokens_wasted": 0,
+   "partial_run_dir": "runs/v2-pilot-infra/aa9582e20546"
+  },
+  {
+   "arm": "judged",
+   "round": 3,
+   "try": 1,
+   "error": "artifact 'repro-0d6be2ee9b90-pyupgrade-52-3' download failed after 5 attempts: URLError: <urlopen error timed out>",
+   "qwen_tokens_wasted": 36581
+  },
+  {
+   "arm": "judged",
+   "round": 3,
+   "try": 2,
+   "error": "artifact 'repro-ae91b1edd21b-pyupgrade-215-1' download failed after 5 attempts: URLError: <urlopen error timed out>",
+   "qwen_tokens_wasted": 18186
+  },
+  {
+   "arm": "judged",
+   "round": 3,
+   "try": 3,
+   "error": "artifact 'repro-6ade9accff26-pyupgrade-303-3' download failed after 5 attempts: URLError: <urlopen error timed out>",
+   "qwen_tokens_wasted": 6913
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "try": 1,
+   "error": "artifact 'repro-466a4df8ecd9-pyupgrade-706-2' download failed after 10 attempts: URLError: <urlopen error timed out>",
+   "qwen_tokens_wasted": 19853,
+   "partial_run_dir": "runs/v2-pilot-infra/466a4df8ecd9"
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "try": 0,
+   "error": "runtime restart killed driver mid-round, partial discarded",
+   "qwen_tokens_wasted": 22759,
+   "partial_run_dir": "runs/v2-pilot-infra/abc8f18b7aa5"
+  }
+ ]
+}

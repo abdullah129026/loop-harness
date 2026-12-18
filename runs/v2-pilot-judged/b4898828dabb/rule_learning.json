@@ -1,0 +1,1029 @@
+{
+  "run_id": "b4898828dabb",
+  "experiment": 6,
+  "actor_tier": "strong",
+  "rule_learning": true,
+  "referee": true,
+  "judged_referee": {
+    "model": "openai/gpt-oss-20b",
+    "calls": 4,
+    "tokens": 4972
+  },
+  "judged_rule_learning": false,
+  "starting_state": {
+    "seed_dir": "/home/hatch/workspace/loop-harness-actor/v2-pilot-judged-state",
+    "seed_sha256": {
+      "rulebook.jsonl": "2cc69f790429034fa53791c67be9c248dfe271a242b0fa3818afb41a2d813440",
+      "referee.jsonl": "e9e851f0168d8e20091705ed336810ed4e9722228e6a9162c26c19d54f141cc9",
+      "probation.jsonl": "9fa756df4a5da293b28fe7d262185aa93077b4f00e2512e1367f99b257700e2f",
+      "ladder.jsonl": "d381f9f16837ac48d0addcec9469b017f71167bbfad04857303db96e91b4bf28"
+    },
+    "rulebook_entries": 18,
+    "rulebook_head": "56d8099c2411ae9ee7b0a88042b55d9b467b96ad67996ae0226338230eb26625",
+    "rules_by_status": {
+      "active": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature"
+      ]
+    }
+  },
+  "rows_read": 11,
+  "failed_rows": 9,
+  "judged_failed_rows": 0,
+  "proposals": [
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-421-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a linting or analysis tool writes its diagnostic messages to stdout (not stderr), the reproduction script must check stdout for the expected signature and must not rely solely on stderr content or exit code to determine whether the target issue was triggered; if stdout contains a relevant diagnostic line, extract and compare it directly rather than expecting a pre-formatted signature that may differ in path, line number, or wording.",
+      "source": "actor",
+      "task_id": "pyflakes-421",
+      "tokens": 1555,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a reproduction script exits with code 0 and produces completely empty stdout and stderr, the script almost certainly failed to invoke the target tool on the problematic input (e.g., due to a missing file, wrong path, or a conditional branch that skipped execution); the script must be rewritten to unconditionally invoke the tool and capture its output before checking for the expected signature.",
+      "source": "actor",
+      "task_id": "pyflakes-764",
+      "tokens": 1445,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-461-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When reproducing issues for code-rewriting tools like pyupgrade that signal successful transformations via 'Rewriting <filename>' in stderr, the reproduction script must assert on whether the file was rewritten and inspect the resulting file content, rather than expecting diagnostic or error text (e.g., 'unreachable') that the tool does not emit in its normal output protocol.",
+      "source": "actor",
+      "task_id": "pyupgrade-461",
+      "tokens": 1419,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "proposed",
+      "rule_id": "actor-pyupgrade-182-exit-1-repro-not-observed-executed-no-signature",
+      "text": "When a reproduction script for a pyupgrade issue triggers an unhandled internal exception (e.g., ValueError from malformed format strings) rather than demonstrating the reported behavioral issue, the input must be revised to be syntactically valid enough to reach the relevant code path without hitting unrelated error conditions that mask the target bug.",
+      "source": "actor",
+      "task_id": "pyupgrade-182",
+      "tokens": 1408,
+      "cases": []
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "status": "already-covered",
+      "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+      "cases": [
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyflakes-421",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyflakes-421",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyflakes-764",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyflakes-764",
+          "attempt_no": 3
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyupgrade-461",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyupgrade-461",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyupgrade-182",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyupgrade-182",
+          "attempt_no": 2
+        }
+      ]
+    },
+    {
+      "failure_signature": "exit_1:repro-not-observed:signature-literal",
+      "status": "proposed",
+      "rule_id": "rule-exit-1-repro-not-observed-signature-literal",
+      "text": "When a task fails with `exit_1:repro-not-observed:signature-literal`, do not retry the same attempt: fetch a new fact from reality about the failure before any further attempt.",
+      "cases": [
+        {
+          "run_id": "b4898828dabb",
+          "task_id": "pyflakes-764",
+          "attempt_no": 2
+        }
+      ]
+    }
+  ],
+  "referee_verdicts": [
+    {
+      "verdict_id": "verdict-0007",
+      "rule_id": "actor-pyflakes-421-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": true,
+      "reasoning": "mechanical findings: same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question; judged: No active rule requires checking only stderr or a hardcoded signature; all active rules allow checking actual output streams. The proposed rule expands to stdout, which is compatible.",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproduction script fails to recognize tool output because it checks the wrong stream or uses a mismatched signature pattern', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature"
+      ],
+      "proposal_hash": "90d6687c5427b97fc6f9963b2df2bd562880dbaed357af7bb0f75e995f59611a",
+      "rulebook_entries": 23,
+      "rulebook_head": "28ab99f2ece59b0d7fbde5ae14e0a4eacac9e6b6bb043eedd609bca63aed5007",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_tokens": 1219,
+      "seq": 7,
+      "prev_hash": "56f5101b4ecc5f2402db05cf33712b6ab0d107f35a14358cfc9050b8b82ff46f",
+      "entry_hash": "923b40ca1b541cecfa189b31ea0a30ab6cf13512ce296e61faf989828051ecce",
+      "timestamp": "2026-12-18T05:48:44.805081+00:00"
+    },
+    {
+      "verdict_id": "verdict-0008",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": true,
+      "reasoning": "mechanical findings: same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question; judged: No active rule addresses the situation of a repro script exiting with code 0 and producing empty stdout/stderr; all active rules concern non\u2011zero exits or specific error signatures.",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script exits 0 with empty stdout and stderr, indicating the tool was never actually run on the target input', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature"
+      ],
+      "proposal_hash": "f05cb8dab69d7feb012d5f39caa3b36c8e3e9fee310ea06b99da013dc8183d60",
+      "rulebook_entries": 24,
+      "rulebook_head": "ec0cdf8656703390804d7c1eb284543f2153e20ca18af2af5096cd4764d163b3",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_tokens": 1230,
+      "seq": 8,
+      "prev_hash": "923b40ca1b541cecfa189b31ea0a30ab6cf13512ce296e61faf989828051ecce",
+      "entry_hash": "b961bf5109d0300072550ab0c57c62f39bd04714ca838ea6a0b62fe81d832f94",
+      "timestamp": "2026-12-18T05:49:04.650829+00:00"
+    },
+    {
+      "verdict_id": "verdict-0009",
+      "rule_id": "actor-pyupgrade-461-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": true,
+      "reasoning": "mechanical findings: same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question; judged: The proposed rule aligns with actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature, which already requires asserting on actual output content rather than error signatures. No conflict exists.",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'reproducing behavioral issues in code-transformation tools that communicate via rewrite notices rather than error messages', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature"
+      ],
+      "proposal_hash": "f1fded22ced8e03513d8651618ca1a2eba3cda9d871b8c8bb5deefbe8d94be78",
+      "rulebook_entries": 25,
+      "rulebook_head": "eb9f911a5b6b3f5766e3e8a503ce71200fdff0ddac113ab08bf2f96d0c5d46e3",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_tokens": 1304,
+      "seq": 9,
+      "prev_hash": "b961bf5109d0300072550ab0c57c62f39bd04714ca838ea6a0b62fe81d832f94",
+      "entry_hash": "24d67c4e2f9cceda4ec919d32af2a829a0bbd198a7baad2031c156aa22d6295a",
+      "timestamp": "2026-12-18T05:49:24.627542+00:00"
+    },
+    {
+      "verdict_id": "verdict-0010",
+      "rule_id": "actor-pyupgrade-182-exit-1-repro-not-observed-executed-no-signature",
+      "verdict": "cleared",
+      "judged": true,
+      "reasoning": "mechanical findings: same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question; judged: The proposed rule does not conflict with any active rule; it simply requires revising a reproduction script that triggers unrelated internal exceptions, which is consistent with rule 706 that mandates diagnosing and correcting such scripts.",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [
+        {
+          "rule_id": "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        },
+        {
+          "rule_id": "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature",
+          "kind": "semantic",
+          "detail": "same situation 'repro script triggers unhandled valueerror in tool internals instead of demonstrating the reported issue', different actions: compatible or conflicting is a semantic question"
+        }
+      ],
+      "rules_read": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature"
+      ],
+      "proposal_hash": "063d8d8cd62260ca93f9c7d8b47dde26d0a39d35f71b9708c72814a4511f32a1",
+      "rulebook_entries": 26,
+      "rulebook_head": "1a2a9f12a8ff1e9eb77da13238464f58097effb9971b80350ceca50a6f60e7d1",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_tokens": 1219,
+      "seq": 10,
+      "prev_hash": "24d67c4e2f9cceda4ec919d32af2a829a0bbd198a7baad2031c156aa22d6295a",
+      "entry_hash": "94a396d6206afba7215d2030d54449d2854f82a71744752d3d9b5a610dda40df",
+      "timestamp": "2026-12-18T05:49:44.615442+00:00"
+    },
+    {
+      "verdict_id": "verdict-0011",
+      "rule_id": "rule-exit-1-repro-not-observed-signature-literal",
+      "verdict": "cleared",
+      "judged": false,
+      "reasoning": "no conflict with the 6 active rule(s) read; cleared for probation",
+      "conflicting_rule_id": null,
+      "safe_passages": [],
+      "conflicts": [],
+      "rules_read": [
+        "actor-pyflakes-401-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-246-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-306-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-706-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyupgrade-164-exit-1-repro-not-observed-executed-no-signature",
+        "actor-pyflakes-834-exit-1-repro-not-observed-executed-no-signature"
+      ],
+      "proposal_hash": "28ab99f2ece59b0d7fbde5ae14e0a4eacac9e6b6bb043eedd609bca63aed5007",
+      "rulebook_entries": 27,
+      "rulebook_head": "bb564e5982ee68676dcb0191d4de4fa81912e5cac870ca5cbd2189055e160655",
+      "ladder_version": 1,
+      "ladder_hash": "02b022006b63e8e5635536aaedaaf6c10f5f64dd51524aca1d4ef1f09543ae20",
+      "judge_model": null,
+      "judge_tokens": null,
+      "seq": 11,
+      "prev_hash": "94a396d6206afba7215d2030d54449d2854f82a71744752d3d9b5a610dda40df",
+      "entry_hash": "185b7c00d8e364492c8b0c6fb069e5403f419a5a428a2650c6697b447d56594c",
+      "timestamp": "2026-12-18T05:49:44.619369+00:00"
+    }
+  ],
+  "probation_results": [
+    {
+      "probation_id": "probation-0007",
+      "rule_id": "actor-pyflakes-421-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "ec0cdf8656703390804d7c1eb284543f2153e20ca18af2af5096cd4764d163b3",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 7,
+      "prev_hash": "7fccf67c5d92d33bc1a75962c3dc2234b8701876ac1e21d56dba9a462b4aa55c",
+      "entry_hash": "cda34ca690f7bd05b3f0b46e80784ca22f8ca849716605e86275b9d26a3f042e",
+      "timestamp": "2026-12-18T05:49:44.633222+00:00"
+    },
+    {
+      "probation_id": "probation-0008",
+      "rule_id": "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "eb9f911a5b6b3f5766e3e8a503ce71200fdff0ddac113ab08bf2f96d0c5d46e3",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 8,
+      "prev_hash": "cda34ca690f7bd05b3f0b46e80784ca22f8ca849716605e86275b9d26a3f042e",
+      "entry_hash": "05d13f7d75beea729954e63e1b3c0f62b35a26b8221f594c2a72e7ced2c7c63f",
+      "timestamp": "2026-12-18T05:49:44.635995+00:00"
+    },
+    {
+      "probation_id": "probation-0009",
+      "rule_id": "actor-pyupgrade-461-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "1a2a9f12a8ff1e9eb77da13238464f58097effb9971b80350ceca50a6f60e7d1",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 9,
+      "prev_hash": "05d13f7d75beea729954e63e1b3c0f62b35a26b8221f594c2a72e7ced2c7c63f",
+      "entry_hash": "a17cb66d0a082e60df64ecfe97412806dce8ad6cda61e2d06645a96f878a1061",
+      "timestamp": "2026-12-18T05:49:44.638790+00:00"
+    },
+    {
+      "probation_id": "probation-0010",
+      "rule_id": "actor-pyupgrade-182-exit-1-repro-not-observed-executed-no-signature",
+      "rule_entry_hash": "bb564e5982ee68676dcb0191d4de4fa81912e5cac870ca5cbd2189055e160655",
+      "outcome": "passed",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:executed-no-signature",
+      "target_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "caught": 12,
+      "touched_cases": [
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-401",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-246",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-306",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-706",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyupgrade-164",
+          "attempt_no": 2
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 1
+        },
+        {
+          "run_id": "5227edb53fc0",
+          "task_id": "pyflakes-834",
+          "attempt_no": 2
+        }
+      ],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "caught 12 recorded case(s) of 'exit_1:repro-not-observed:executed-no-signature' and rejected no passing work",
+      "promotion": "active",
+      "seq": 10,
+      "prev_hash": "a17cb66d0a082e60df64ecfe97412806dce8ad6cda61e2d06645a96f878a1061",
+      "entry_hash": "5fe0d9ff013e8142eca897e00a1862955a1f631f4c1110cba08722fa4b554a62",
+      "timestamp": "2026-12-18T05:49:44.641578+00:00"
+    },
+    {
+      "probation_id": "probation-0011",
+      "rule_id": "rule-exit-1-repro-not-observed-signature-literal",
+      "rule_entry_hash": "2aa3cc53c057c33461eb46e6f8325cd605934ea1d1589ef48b904cd59fb6495b",
+      "outcome": "inconclusive",
+      "judged": false,
+      "target_signature": "exit_1:repro-not-observed:signature-literal",
+      "target_cases": [],
+      "caught": 0,
+      "touched_cases": [],
+      "wrongly_rejected": [],
+      "wrongly_rejected_count": 0,
+      "library_cases": 12,
+      "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+      "reasoning": "the library holds no failed case with signature 'exit_1:repro-not-observed:signature-literal', so the replay cannot show the rule catches the failure it was written for",
+      "promotion": null,
+      "seq": 11,
+      "prev_hash": "5fe0d9ff013e8142eca897e00a1862955a1f631f4c1110cba08722fa4b554a62",
+      "entry_hash": "9d4c7c3adafa60e6a3338e6b0b495bec4d55cebfa5119e0d2d15551e0a7ba044",
+      "timestamp": "2026-12-18T05:49:44.644409+00:00"
+    }
+  ],
+  "library_cases": 12,
+  "library_hash": "01af21e519d812fbeb3ab42b24be98aa9a8207246984861536f4df74d36f6976",
+  "final_status": {
+    "actor-pyflakes-421-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyflakes-764-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-461-exit-1-repro-not-observed-executed-no-signature": "active",
+    "actor-pyupgrade-182-exit-1-repro-not-observed-executed-no-signature": "active",
+    "rule-exit-1-repro-not-observed-signature-literal": "probation"
+  },
+  "counts": {
+    "proposed": 5,
+    "already_covered": 1,
+    "referee_cleared": 5,
+    "referee_passage": 0,
+    "referee_rejected": 0,
+    "referee_escalated": 0,
+    "referee_judged": 4,
+    "judged_referee_tokens": 4972,
+    "probation_passed": 4,
+    "probation_failed": 0,
+    "probation_inconclusive": 1,
+    "activated": 4,
+    "wrongly_rejected": 0
+  }
+}

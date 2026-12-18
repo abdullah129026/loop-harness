@@ -45,6 +45,10 @@ Results write-ups: `results/referee-pricing-real-actor-2026-12-15.md`
 | 22 | Per-task pass rates 7 runs/arm (ceiling packaging-638 and humanize-17 7/7 both, floor pyflakes-744 and pyflakes-764 0/7 both), verdicts 22 cleared 1 passage 5 rejected 1 escalated, probation 51/51 | `22-strong-repeats-per-task-verdicts.png` | `logs/22-strong-repeats-per-task-verdicts.txt` | 14 counted run dirs named in figure 21 log |
 | 23 | Incomplete crash dirs and wasted tokens (about 250,796 qwen), quota stop 403 insufficient_quota at 7/arm, quota accounting vs 1M, download retry and timeout fix, 209 tests passed | `23-strong-repeats-quota-crashes.png` | `logs/23-strong-repeats-quota-crashes.txt` | incomplete dirs `1b6f1ceca062`, `3dc95f530b92`, `a39830ba5b64`, `d2eaacc5ab20`, `d7c54fa5c819`, `f88e8aabf007`, `b970141468f4`, `5977d585bd6e`, `97e2b401ccee`; quota dirs `6bbc84e6df84`, `2610ad752151` |
 
+| 24 | v2 pilot per-round, qwen3.8-max carry-over, 1 pair, 2026-12-18: judged 0/6, 2/6, 1/6 total 3/18 tokens 117,270; off 0/6, 0/6, 1/6 total 1/18 tokens 121,533; gaps 0, +2, 0, no growing-gap signature | `24-v2-pilot-per-round.png` | `logs/24-v2-pilot-per-round.txt` | `runs/v2-pilot-judged/`, `runs/v2-pilot-off/` |
+| 25 | v2 pilot verdicts and transfer: 15 cleared, 1 passage, 0 rejected of 16; probation inconclusive 1 per arm; activated judged 15 vs off 17; module invocation 28/37 and 33/40, bare binary 0 | `25-v2-pilot-verdicts-transfer.png` | `logs/25-v2-pilot-verdicts-transfer.txt` | rule_learning.json in pilot run dirs |
+| 26 | v2 pilot infra losses: 7 partial rounds discarded, about 105,568 qwen tokens wasted, dispatch task_set fix, download retry hardened | `26-v2-pilot-infra-losses.png` | `logs/26-v2-pilot-infra-losses.txt` | `results/v2-pilot-progress-2026-12-18.json` |
+
 Interrupted runs are also in `runs/` and named in the results
 write-up: `a5ed4355e276` (rate-limited), `0cc4764a911e` (find_run
 race, fixed in e082083), `3f81d9172676` (provider HTTP 400 on

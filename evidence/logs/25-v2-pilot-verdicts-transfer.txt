@@ -1,0 +1,13 @@
+v2 pilot verdicts, probation, transfer, 2026-12-18
+Judged proposals 16: 15 cleared, 1 passage, 0 rejected, 0 escalated
+Round 1 mechanical only (fresh rulebook, judge tokens 0); semantic judging rounds 2-3:
+9 judged, 8 cleared, 1 passage, judge tokens 13333 total
+Probation: judged passed 15 inconclusive 1 failed 0; off passed 17 inconclusive 1 failed 0
+Activated rulebooks at sequence end: judged 15, off 17. Barely diverged, no rejections.
+Carried rules mostly generic: verify expected signature appears in output, AST version warnings
+Module invocation in attempts: judged 28/37, off 33/40, bare pyupgrade binary 0 both arms
+Example judged round2 pyupgrade-437 passed attempt 1:
+  [sys.executable, '-m', 'pyupgrade', '--py311-plus', '/tmp/test_pyupgrade_437.py']
+  stdout and stderr printed, under round1 rule: verify output contains expected signature
+Same task off arm failed 3 attempts, same invocation, trivial x = 1 snippet.
+Difference was snippet choice, not invocation or rule following. No improvement claim.
