@@ -63,7 +63,7 @@ def signature_from(body: str) -> str | None:
     # Normalize unstable message tails: object addresses, AST dumps,
     # and line-number tuples differ per run/version; keep the stable
     # prefix so the signature can match mechanically.
-    sig = re.split(r"0x[0-9a-f]+", sig)[0]
+    sig = re.split(r"0x[0-9a-f]+", sig)[0].replace("<_ast.", "<ast.")
     if len(sig) > 80:
         sig = sig[:80].rsplit(" ", 1)[0]
     sig = re.sub(r", \(\d+, \d+\)\)$", "", sig)
@@ -84,7 +84,7 @@ def snippet_from(body: str) -> str | None:
         if "conda list" in code or code.strip().startswith("("):
             continue
         # REPL transcripts: keep only the >>> input lines.
-        if ">>>" in code:
+        if code.lstrip().startswith(">>> "):
             lines = [ln[4:] for ln in code.splitlines()
                      if ln.startswith(">>> ")]
             if not lines:
@@ -104,6 +104,47 @@ def flags_from(title: str, body: str) -> list[str]:
     py_flags = [f for f in found if f.startswith("--py")]
     rest = [f for f in found if not f.startswith("--py")]
     return (py_flags[:1] + rest) if py_flags else rest
+
+
+def snippet_from_pr(token, owner, repo, fix_pr):
+    """Fallback snippet: first code-like string literal added in the
+    fix PR's tests. Heuristic generation only; the verification gate
+    (signature at base, absent at fix) decides mechanically."""
+    import ast as _ast
+    try:
+        files = get(token, f"/repos/{owner}/{repo}/pulls/{fix_pr}/files"
+                           "?per_page=100")
+    except Exception:
+        return None
+    for f in files:
+        if "test" not in f["filename"]:
+            continue
+        patch = f.get("patch") or ""
+        added = "\n".join(ln[1:] for ln in patch.splitlines()
+                           if ln.startswith("+"))
+        # Join adjacent string literal lines (implicit concat in tests)
+        literals = re.findall(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"",
+                              added)
+        buf = ""
+        for single, double in literals:
+            raw = single or double
+            try:
+                val = _ast.literal_eval("'" + raw.replace("'", "\\'") + "'") \
+                    if single else _ast.literal_eval('"' + raw + '"')
+            except Exception:
+                continue
+            if not isinstance(val, str) or len(val) < 3:
+                continue
+            buf += val
+            if val.endswith("\n"):
+                continue
+            candidate, buf = buf, ""
+            if any(tok in candidate for tok in
+                   ("(", "=", "import ", "class ", "def ")):
+                if "Traceback" not in candidate and \
+                        not candidate.startswith("--"):
+                    return candidate
+    return None
 
 
 def flags_from_pr(token, owner, repo, fix_pr):
@@ -136,7 +177,14 @@ def flags_from_pr(token, owner, repo, fix_pr):
     return []
 
 
-def repro_code(snippet: str, flags: list[str], number: int) -> str:
+def repro_code(snippet: str, flags: list[str], number: int,
+               repo: str = "pyupgrade") -> str:
+    if repo == "pyflakes":
+        env = ""
+        if flags and "doctest" in flags:
+            env = "import os\nos.environ['PYFLAKES_DOCTEST'] = '1'\n"
+        return (env + "from pyflakes.api import check\n"
+                f"print('warnings:', check({snippet!r}, 'test.py'))\n")
     flag_args = ", ".join(repr(f) for f in flags)
     return (
         "import subprocess, sys\n"
@@ -177,9 +225,6 @@ def source(owner: str, repo: str, token: str, limit: int = 200):
             rejects.append({"number": num, "reason": "no traceback signature"})
             continue
         snippet = snippet_from(body)
-        if not snippet:
-            rejects.append({"number": num, "reason": "no code snippet"})
-            continue
         timeline = get(
             token, f"/repos/{owner}/{repo}/issues/{num}/timeline?per_page=100")
         fix_pr = None
@@ -206,7 +251,14 @@ def source(owner: str, repo: str, token: str, limit: int = 200):
         if not parents:
             rejects.append({"number": num, "reason": "fix commit has no parent"})
             continue
+        if not snippet:
+            snippet = snippet_from_pr(token, owner, repo, fix_pr)
+        if not snippet:
+            rejects.append({"number": num, "reason": "no code snippet"})
+            continue
         flags = flags_from(title, body)
+        if "PYFLAKES_DOCTEST" in body:
+            flags = flags + ["doctest"]
         if not any(f.startswith("--py") for f in flags):
             flags = flags_from_pr(token, owner, repo, fix_pr) + flags
         if not any(f.startswith("--py") for f in flags) \
@@ -223,7 +275,7 @@ def source(owner: str, repo: str, token: str, limit: int = 200):
             "error_signature": sig,
             "flags": flags,
             "snippet": snippet,
-            "repro_code": repro_code(snippet, flags, num),
+            "repro_code": repro_code(snippet, flags, num, repo),
         })
     return candidates, rejects
 

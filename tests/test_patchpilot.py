@@ -255,3 +255,11 @@ def test_check_main_unknown_task_exits_2(tmp_path):
     rc = check_main(["--task", "nope", "--set", str(SET_PATH),
                      "--out", str(tmp_path / "out")])
     assert rc == 2
+
+
+def test_v2_set_loads():
+    from loop_harness.patchpilot import load_patchpilot_set
+    task_set = load_patchpilot_set(
+        SET_PATH.parent / "patchpilot-v2-pyupgrade-pyflakes.json")
+    assert task_set.version == "patchpilot-v2-pyupgrade-pyflakes"
+    assert len(task_set) == 18

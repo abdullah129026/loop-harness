@@ -1,0 +1,438 @@
+{
+  "version": "patchpilot-v2-pyupgrade-pyflakes",
+  "note": "Two-library fallback per v2 design 2026-12-18: pyupgrade alone yielded 12 verified, pyflakes adds 6. Transfer claims weakened and labelled. Verified signature at base, absent at fix, GitHub Actions Docker confinement.",
+  "tasks": [
+    {
+      "id": "pyupgrade-52",
+      "description": "Reproduce asottile/pyupgrade#52: KeyError: '3' (fix PR #53)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-52",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 52,
+        "base_commit": "a37342a71a84f3046b90d46b656b4cae16266617",
+        "fix_commit": "8c6d99e1e13dffeff789b58dff23c7ebf4cf73d8",
+        "fix_pr": 53,
+        "error_signature": "KeyError: '3'",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t52.py', 'w').write('\"{}{{}}{}\".format(escaped, y)' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t52.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-164",
+      "description": "Reproduce asottile/pyupgrade#164: KeyError: '1' (fix PR #165)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-164",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 164,
+        "base_commit": "847d0caf9d57666ce06d58421cec982176e8a256",
+        "fix_commit": "8cf438106eb8532a6e754017f8773dcfcef93556",
+        "fix_pr": 165,
+        "error_signature": "KeyError: '1'",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t164.py', 'w').write(\"'{}{}'.format(a)\\r\" + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t164.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-182",
+      "description": "Reproduce asottile/pyupgrade#182: IndexError: string index out of range (fix PR #182)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-182",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 182,
+        "base_commit": "72575fee57c467300ede8346efbdbfc28c69afa6",
+        "fix_commit": "5ad0baed3fae9e0a3fb612447766730db0d1b6e5",
+        "fix_pr": 182,
+        "error_signature": "IndexError: string index out of range",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t182.py', 'w').write('\"%(hi)\" % {}' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t182.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-194",
+      "description": "Reproduce asottile/pyupgrade#194: ValueError: Single '{' encountered in format string (fix PR #195)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-194",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 194,
+        "base_commit": "776d3fd38005862a891ce7a8e9c77fbfaadcca4c",
+        "fix_commit": "e93f2a7f685011c0926c6918cbd8e7fc1e9ca293",
+        "fix_pr": 195,
+        "error_signature": "ValueError: Single '{' encountered in format string",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t194.py', 'w').write(\"'{'.format(a)\\r\" + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t194.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-215",
+      "description": "Reproduce asottile/pyupgrade#215: IndexError: list index out of range (fix PR #217)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-215",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 215,
+        "base_commit": "0599e7b22e0757f8c655b8d93e3585a1a884b160",
+        "fix_commit": "9b45ba879c5ba15fb14a5ac9aabf4b26a637e581",
+        "fix_pr": 217,
+        "error_signature": "IndexError: list index out of range",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t215.py', 'w').write('next()' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py3-plus', '/tmp/t215.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-246",
+      "description": "Reproduce asottile/pyupgrade#246: IndexError: list index out of range (fix PR #247)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-246",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 246,
+        "base_commit": "711b1cdfa1b92eb035fe379b35d73a23859b5bc3",
+        "fix_commit": "2317b521082b74982ddb64caf21382e7734991ab",
+        "fix_pr": 247,
+        "error_signature": "IndexError: list index out of range",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t246.py', 'w').write('def foo(func, arg):\\r\\n    et, ev, _ = sys.exc_info()\\r\\n    six.reraise(et, (ev[0], ev[1] + (\" %s %s\" % (func, arg))))\\r' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py3-plus', '/tmp/t246.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-303",
+      "description": "Reproduce asottile/pyupgrade#303: KeyError: (3, 8) (fix PR #303)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-303",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 303,
+        "base_commit": "bdce092e86aa06ef4f2a307ced43344bb8bcbb45",
+        "fix_commit": "80c4738dc3b389f095ca1fe8def83f36ed64d9cc",
+        "fix_pr": 303,
+        "error_signature": "KeyError: (3, 8)",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t303.py', 'w').write('from sys import version_info\\nx=version_info\\n' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py38-plus', '/tmp/t303.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-306",
+      "description": "Reproduce asottile/pyupgrade#306: AssertionError: <ast.Name object at (fix PR #308)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-306",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 306,
+        "base_commit": "6eed58483836b7c951f9d1173c1c39700b87c722",
+        "fix_commit": "d0a3f7e705d9793bb2c9d9aa9117e9aa89149a3e",
+        "fix_pr": 308,
+        "error_signature": "AssertionError: <ast.Name object at",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t306.py', 'w').write('def foo(bar):\\r\\n    del bar\\r' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py3-plus', '/tmp/t306.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-437",
+      "description": "Reproduce asottile/pyupgrade#437: KeyError: (3, 11) (fix PR #438)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-437",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 437,
+        "base_commit": "4f1369bf114fd60cbe155e29a79fdd715e1e8f3e",
+        "fix_commit": "e02eaaff97f02df8f097fc498f1efaff175b2d5b",
+        "fix_pr": 438,
+        "error_signature": "KeyError: (3, 11)",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t437.py', 'w').write('from typing import Text\\n\\nx = 1\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py311-plus', '/tmp/t437.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-400:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-449",
+      "description": "Reproduce asottile/pyupgrade#449: IndexError: list index out of range (fix PR #450)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-449",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 449,
+        "base_commit": "e0226468467d6640e2d83d2d55293a5a96be621d",
+        "fix_commit": "cf6e816b82fc6d891866b50b8d790cf1ffceb218",
+        "fix_pr": 450,
+        "error_signature": "IndexError: list index out of range",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t449.py', 'w').write('frozenset()\\r' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '/tmp/t449.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-461",
+      "description": "Reproduce asottile/pyupgrade#461: AssertionError: unreachable: ' u\"r\"' (fix PR #463)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-461",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 461,
+        "base_commit": "e1485c79860827b7880f8c5a40fc8ef02456fcc6",
+        "fix_commit": "01d14df319d51f3406cb4ab9bfba811442a0e0f5",
+        "fix_pr": 463,
+        "error_signature": "AssertionError: unreachable: ' u\"r\"'",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t461.py', 'w').write('text = open(\"file.txt\", u\"r\").read()\\r' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py36-plus', '/tmp/t461.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyupgrade-706",
+      "description": "Reproduce asottile/pyupgrade#706: NotImplementedError: Constant(value= (fix PR #701)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyupgrade-706",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "asottile",
+        "repo": "pyupgrade",
+        "number": 706,
+        "base_commit": "1fd0dfa55f39d504e313eae1df30608c739099ab",
+        "fix_commit": "da4d811780bd2c25e2a74e29b432ed551f3ff9c5",
+        "fix_pr": 701,
+        "error_signature": "NotImplementedError: Constant(value=",
+        "repro_code": "import subprocess, sys\nopen('/tmp/t706.py', 'w').write('import typing\\nD = typing.TypedDict(\"D\", {\"a\": typing.Literal[\"b\", b\"c\"]})\\n' + '\\n')\nr = subprocess.run([sys.executable, '-m', 'pyupgrade', '--py39-plus', '/tmp/t706.py'], capture_output=True, text=True)\nprint('rc:', r.returncode)\nprint(r.stderr[-1200:])\nraise SystemExit(0 if r.returncode == 0 else 1)\n"
+      }
+    },
+    {
+      "id": "pyflakes-401",
+      "description": "Reproduce PyCQA/pyflakes#401: AttributeError: 'Module' object has no attribute 'parent' (fix PR #410)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-401",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 401,
+        "base_commit": "1f4e3772155ac5102e24b65ef3970d3f1454f4d4",
+        "fix_commit": "1f58890b3ea7a8683bc21594a7dc773443102893",
+        "fix_pr": 410,
+        "error_signature": "AttributeError: 'Module' object has no attribute 'parent'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('class foo:\\r\\n    pass\\r\\n\\r\\n\\r\\nasync def func(foo: foo):\\r\\n    pass\\r', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-421",
+      "description": "Reproduce PyCQA/pyflakes#421: AttributeError: 'NoneType' object has no attribute 'parent' (fix PR #452)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-421",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 421,
+        "base_commit": "4a807d45f9dd47266c82035bf6e04508a77f0258",
+        "fix_commit": "2136e1e9f4559930114c82ba316daada7d31836a",
+        "fix_pr": 452,
+        "error_signature": "AttributeError: 'NoneType' object has no attribute 'parent'",
+        "repro_code": "import os\nos.environ['PYFLAKES_DOCTEST'] = '1'\nfrom pyflakes.api import check\nprint('warnings:', check('import foo as _\\r\\n\\r\\ndef x():\\r\\n    \"\"\"doc\\r\\n\\r\\n    >>> x()\\r\\n    >>> x()\\r\\n    \"\"\"\\r', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-674",
+      "description": "Reproduce PyCQA/pyflakes#674: AttributeError: 'Tuple' object has no attribute 'value' (fix PR #675)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-674",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 674,
+        "base_commit": "dbb18432165bdc567e015511b3f3284f0f14cf05",
+        "fix_commit": "1fae3dea5108a006d35da9e9ab785ca1ed1bc998",
+        "fix_pr": 675,
+        "error_signature": "AttributeError: 'Tuple' object has no attribute 'value'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('__all__, = (\\r\\n    \"fizz\",\\r\\n    \"buzz\",\\r\\n)\\r', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-744",
+      "description": "Reproduce PyCQA/pyflakes#744: AttributeError: 'Name' object has no attribute '_pyflakes_parent' (fix PR #745)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-744",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 744,
+        "base_commit": "2c64ae48e2b1984a16cf25d215c9f9d21146426d",
+        "fix_commit": "e0d7a6be89591f913beb740af348df8b7723e7a4",
+        "fix_pr": 745,
+        "error_signature": "AttributeError: 'Name' object has no attribute '_pyflakes_parent'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('print *= -1\\r', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-764",
+      "description": "Reproduce PyCQA/pyflakes#764: TypeError: 'bool' object is not subscriptable (fix PR #765)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-764",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 764,
+        "base_commit": "e9324649874a7124a08c3826d4cf78a4dc3aa32c",
+        "fix_commit": "e19886e583637a7e2eec428cc036094b9630f2d0",
+        "fix_pr": 765,
+        "error_signature": "TypeError: 'bool' object is not subscriptable",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('test: int\\r\\n\\r\\ntest.__dict__\\r\\n\\r\\n\\r\\ndef fn():\\r\\n    test = 1\\r', 'test.py'))\n"
+      }
+    },
+    {
+      "id": "pyflakes-834",
+      "description": "Reproduce PyCQA/pyflakes#834: AttributeError: 'ClassScope' object has no attribute 'indirect_assignments' (fix PR #836)",
+      "command": [
+        "python3",
+        "-m",
+        "loop_harness.patchpilot_check",
+        "--task",
+        "pyflakes-834",
+        "--set",
+        "task_sets/patchpilot-v2-pyupgrade-pyflakes.json"
+      ],
+      "timeout_seconds": 900,
+      "meta": {
+        "owner": "PyCQA",
+        "repo": "pyflakes",
+        "number": 834,
+        "base_commit": "2441e9cc3caf1976938596c26ec4890c99c244d7",
+        "fix_commit": "9228d609b3fc827216ae64533108ca35de3322fb",
+        "fix_pr": 836,
+        "error_signature": "AttributeError: 'ClassScope' object has no attribute 'indirect_assignments'",
+        "repro_code": "from pyflakes.api import check\nprint('warnings:', check('g = 0\\nclass C:\\n    global g\\n    g = 1\\n', 'test.py'))\n"
+      }
+    }
+  ]
+}

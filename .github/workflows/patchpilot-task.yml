@@ -25,6 +25,11 @@ on:
         description: "Attempt number within the task"
         required: true
         type: string
+      task_set:
+        description: "Task set JSON path"
+        required: false
+        type: string
+        default: "task_sets/patchpilot-v1.json"
       repro_code_b64:
         description: "Optional base64 reproduction script from the model actor; empty runs the recorded reproduction"
         required: false
@@ -42,15 +47,16 @@ jobs:
       - name: Run the reproduction check
         env:
           TASK_ID: ${{ inputs.task_id }}
+          TASK_SET: ${{ inputs.task_set }}
           REPRO_CODE_B64: ${{ inputs.repro_code_b64 }}
         run: |
           if [ -n "$REPRO_CODE_B64" ]; then
             python -m loop_harness.patchpilot_check \
-              --task "$TASK_ID" --out repro-result \
+              --task "$TASK_ID" --set "$TASK_SET" --out repro-result \
               --repro-b64 "$REPRO_CODE_B64"
           else
             python -m loop_harness.patchpilot_check \
-              --task "$TASK_ID" --out repro-result
+              --task "$TASK_ID" --set "$TASK_SET" --out repro-result
           fi
       - name: Upload repro artifact
         if: always()

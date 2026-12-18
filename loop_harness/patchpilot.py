@@ -116,17 +116,23 @@ class PatchPilotTask:
 
 
 def load_patchpilot_set(path: str | Path) -> TaskSet:
-    """Load and validate the frozen PatchPilot set. Raises ValueError."""
+    """Load and validate a frozen PatchPilot set. Raises ValueError.
+
+    v1 is pinned exactly (version and 10 tasks). v2 sets
+    (patchpilot-v2-*) carry their own count; every task still needs
+    full PatchPilot metadata.
+    """
     task_set = load_task_set(path)
-    if task_set.version != PATCHPILOT_VERSION:
+    if task_set.version == PATCHPILOT_VERSION:
+        if len(task_set) != EXPECTED_TASKS:
+            raise ValueError(
+                f"PatchPilot set must hold {EXPECTED_TASKS} tasks, "
+                f"got {len(task_set)}"
+            )
+    elif not task_set.version.startswith("patchpilot-v2-"):
         raise ValueError(
-            f"PatchPilot set must be version {PATCHPILOT_VERSION!r}, "
-            f"got {task_set.version!r}"
-        )
-    if len(task_set) != EXPECTED_TASKS:
-        raise ValueError(
-            f"PatchPilot set must hold {EXPECTED_TASKS} tasks, "
-            f"got {len(task_set)}"
+            f"PatchPilot set must be version {PATCHPILOT_VERSION!r} "
+            f"or patchpilot-v2-*, got {task_set.version!r}"
         )
     for task in task_set.tasks:
         PatchPilotTask.from_task(task)
